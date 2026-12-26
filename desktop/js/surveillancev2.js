@@ -158,6 +158,7 @@ function saveEqLogic(_eqLogic) {
 
 
 function printEqLogic(_eqLogic) {
+    setTimeout(ethToggleLogButton, 0);
     actionOptions = [];
     ethRefreshCmdTypeDisplay();
     $('#div_ethalEqAction').empty();
@@ -284,12 +285,20 @@ $('.eqLogicAction[data-action=gotoLogs]').off('click').on('click', function () {
     window.location.href = 'index.php?v=d&p=log&logfile=surveillancev2';
 });
 
-/* Bouton "Voir le log" d'un équipement : son journal dédié s'il est activé et enregistré, sinon le log général */
+/* Bouton "Voir le log" d'un équipement (visible seulement si le journal dédié est actif) */
 $('body').off('click.surveillancev2', '.ethSurvEqLog').on('click.surveillancev2', '.ethSurvEqLog', function () {
     var dedie = $('.eqLogicAttr[data-l1key=configuration][data-l2key=logdedie]').is(':checked');
     var nom = $('.eqLogicAttr[data-l1key=configuration][data-l2key=lognom]').val();
     window.location.href = 'index.php?v=d&p=log&logfile=' + encodeURIComponent((dedie && nom) ? nom : 'surveillancev2');
 });
+
+/* Le bouton "Voir le log" n'apparaît que si "Journal dédié" est coché et que le nom du fichier est enregistré */
+function ethToggleLogButton() {
+    var dedie = $('.eqLogicAttr[data-l1key=configuration][data-l2key=logdedie]').is(':checked');
+    var nom = $('.eqLogicAttr[data-l1key=configuration][data-l2key=lognom]').val();
+    $('.ethSurvEqLog').toggle(!!(dedie && nom));
+}
+$('body').off('change.surveillancev2log', '.eqLogicAttr[data-l2key=logdedie]').on('change.surveillancev2log', '.eqLogicAttr[data-l2key=logdedie]', ethToggleLogButton);
 
 /* Le filtre "codes d'alarme" n'a de sens que pour les actions de type Alarme */
 function ethToggleAlarmCodes(_row) {

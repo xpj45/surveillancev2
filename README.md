@@ -2,31 +2,15 @@
 
 <img src="plugin_info/surveillancev2_icon.png" align="right" height="160" width="150">
 
-Plugin de surveillance d'un équipement (commande logique ou analogique) : temps d'activité, durée d'inactivité, compteur de cycles, alarmes et actions associées.
+Plugin de surveillance d'un équipement (commande logique ou analogique) : temps d'activité, durée d'inactivité, compteur de cycles, alarmes et actions associées. Compatible Jeedom 4.6.
 
-Compatible Jeedom 4.6.
-
-### Documentation
-
-La documentation complète est [ici](docs/fr_FR/index.md) (historique des versions : [changelog](docs/fr_FR/changelog.md)).
-
-### Prévisualisation
+Documentation complète : [docs/fr_FR/index.md](docs/fr_FR/index.md)
+Historique des versions : [docs/fr_FR/changelog.md](docs/fr_FR/changelog.md)
 
 <img src="docs/images/equipement-analogique.png"/>
 <img src="docs/images/actions.png"/>
 
-### Fonctions disponibles
-
-Infos :
-* Etat, alarme, code d'alarme, heures d'activation et de désactivation, temps de fonctionnement, durée d'inactivité, compteur.
-
-Actions :
-* Sur changement d'état ou sur alarme, éventuellement filtrées par numéro d'alarme (cf. la documentation).
-
-Exemple d'utilisation :
-* Compter le nombre de cycles d'une machine à laver pour savoir quand lancer un cycle de nettoyage.
-
-## Alarmes (code d'alarme = somme des codes actifs)
+Codes d'alarme (le code d'alarme est la somme des codes actifs) :
 
 | Code | Alarme |
 |------|--------|
@@ -36,9 +20,6 @@ Exemple d'utilisation :
 | 8 | Arrêt prévu non respecté |
 | 16 | Marche prévue non respectée |
 | 32 | Compteur haut |
-| 64 | Inactivité trop longue (durée d'inactivité max) |
+| 64 | Inactivité trop longue |
 
-Réglages communs, dans l'équipement :
-* **Fréquence de vérification des alarmes** (défaut 5 min).
-* **Répétition des alarmes** (défaut 15 min) : une case « Répéter » par alarme, période identique pour toutes.
-* **Remise à zéro périodique** des temps d'activité et/ou d'inactivité, tous les N jours.
+Réglages communs, dans l'équipement : fréquence de vérification des alarmes, répétition des alarmes (une case par alarme, période commune), remise à zéro périodique des temps d'activité et d'inactivité, journal dédié par équipement.

@@ -185,7 +185,7 @@ $ethChampsAlarme = array(
                    conservé dans le champ caché « lognom »). Le bouton ouvre le log concerné. -->
               <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="logdedie" />{{Journal dédié}}</label>
               <input type="text" class="eqLogicAttr" data-l1key="configuration" data-l2key="lognom" style="display:none;" />
-              <a class="btn btn-xs btn-default ethSurvEqLog"><i class="fas fa-file-alt"></i> {{Voir le log}}</a>
+              <a class="btn btn-xs btn-default ethSurvEqLog" style="display:none;"><i class="fas fa-file-alt"></i> {{Voir le log}}</a>
             </div>
           </div>
 
