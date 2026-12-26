@@ -16,7 +16,9 @@
         "Temps d'activité": "Active time",
         "Durée d'inactivité": "Inactivity duration",
         "Répétition des alarmes (min)": "Alarm repeat (min)",
-        "Répéter les alarmes n°": "Repeat alarms no."
+        "Répéter les alarmes n°": "Repeat alarms no.",
+        "Journal dédié": "Dedicated log",
+        "Voir le log": "View log"
     },
     "plugins/surveillancev2/desktop/php/surveillancev2.php": {
         "Configuration": "Configuration",

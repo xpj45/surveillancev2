@@ -7,7 +7,7 @@
  *    ÉCRAN 1  : page d'accueil (liste des équipements, boutons Ajouter / Configuration / Logs)
  *    ÉCRAN 2  : page d'un équipement, composée de 3 onglets
  *       ONGLET A  « Equipement »
- *          BLOC A1  Identité de l'équipement (nom, objet parent, catégorie, activer, visible)
+ *          BLOC A1  Identité de l'équipement (nom, objet parent, catégorie, activer, visible, journal dédié)
  *          BLOC A2  Commande surveillée (type, commande, inverser, compteur général)
  *          BLOC A3  Réglages de la mesure (analogique) : seuils actif / inactif, délai, heure alarme 1
  *          BLOC A4  Alarmes
@@ -181,6 +181,11 @@ $ethChampsAlarme = array(
             <div class="col-sm-9">
               <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="isEnable" />{{Activer}}</label>
               <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="isVisible" />{{Visible}}</label>
+              <!-- Journal dédié : si coché, cet équipement écrit dans son propre fichier de log (nom fixé à l'enregistrement,
+                   conservé dans le champ caché « lognom »). Le bouton ouvre le log concerné. -->
+              <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="logdedie" />{{Journal dédié}}</label>
+              <input type="text" class="eqLogicAttr" data-l1key="configuration" data-l2key="lognom" style="display:none;" />
+              <a class="btn btn-xs btn-default ethSurvEqLog"><i class="fas fa-file-alt"></i> {{Voir le log}}</a>
             </div>
           </div>
 
