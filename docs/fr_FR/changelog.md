@@ -1,6 +1,7 @@
 # Changelog Surveillance Equipement V2
 
 ## Version courante
+- Option « Journal dédié » : un fichier de log propre à chaque équipement (case à cocher par équipement).
 - Compatibilité Jeedom 4.4+ / PHP 8, plugin renommé `surveillancev2`.
 - Alarme 64 (inactivité trop longue), durée définissable par jour.
 - Fréquence de vérification des alarmes commune.

@@ -33,6 +33,7 @@ Chaque équipement possède trois onglets : **Equipement**, **Commandes** et **A
 | Champ | Rôle |
 |---|---|
 | Nom de l'équipement, Objet parent, Catégorie, Activer, Visible | Réglages Jeedom habituels. |
+| Journal dédié | Case à cocher : l'équipement écrit dans **son propre fichier de log** (voir la section Logs) au lieu du log général. Le bouton **Voir le log** ouvre le log concerné. |
 | Type de commande | **Logique** (état 0/1) ou **Analogique** (valeur numérique). |
 | Commande équipement | Commande info à surveiller. Le bouton à droite ouvre le sélecteur de commandes ; on peut aussi saisir directement `#id#`. |
 | Inverser (logique) | Inverse le sens de la commande (0 = en marche). |
@@ -183,6 +184,20 @@ Les commandes « RAZ Tps Actif Total », « RAZ Compteur » et « RAZ Tout » re
 Le plugin écrit dans le log **surveillancev2** (**Analyse → Logs → surveillancev2**, ou bouton **Logs** de la page du plugin). Pour voir le détail des décisions, passez le niveau de log du plugin en **Debug** (page Configuration du plugin → Logs et surveillance → niveau de log), puis relancez une vérification.
 
 ![logs](../images/logs.png)
+
+## Un journal par équipement (option « Journal dédié »)
+
+Par défaut, tous les équipements écrivent dans le log général `surveillancev2`, et chaque ligne commence par le nom de l'équipement (la zone de recherche de la page des logs permet de filtrer).
+
+En cochant **Journal dédié** dans l'onglet Equipement (bloc du haut) puis en sauvegardant :
+
+- l'équipement écrit dans son **propre fichier**, nommé d'après son nom au moment de la sauvegarde (ex. `surveillancev2_lumiere_ext_av`) ;
+- le nom du fichier **ne change plus** si vous renommez l'équipement ;
+- le bouton **Voir le log** de l'équipement ouvre ce fichier (ou le log général si l'option est décochée) ;
+- le fichier reprend le **niveau de log** réglé pour le plugin (Debug, Info…) ; si vous changez ce niveau, il est recopié à la prochaine exécution du plugin ;
+- le fichier est supprimé quand l'équipement est supprimé.
+
+Décocher l'option renvoie les messages vers le log général ; l'ancien fichier dédié reste visible dans la liste des logs jusqu'à sa suppression depuis la page des logs de Jeedom.
 
 ## Structure d'une ligne
 

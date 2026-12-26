@@ -284,6 +284,13 @@ $('.eqLogicAction[data-action=gotoLogs]').off('click').on('click', function () {
     window.location.href = 'index.php?v=d&p=log&logfile=surveillancev2';
 });
 
+/* Bouton "Voir le log" d'un équipement : son journal dédié s'il est activé et enregistré, sinon le log général */
+$('body').off('click.surveillancev2', '.ethSurvEqLog').on('click.surveillancev2', '.ethSurvEqLog', function () {
+    var dedie = $('.eqLogicAttr[data-l1key=configuration][data-l2key=logdedie]').is(':checked');
+    var nom = $('.eqLogicAttr[data-l1key=configuration][data-l2key=lognom]').val();
+    window.location.href = 'index.php?v=d&p=log&logfile=' + encodeURIComponent((dedie && nom) ? nom : 'surveillancev2');
+});
+
 /* Le filtre "codes d'alarme" n'a de sens que pour les actions de type Alarme */
 function ethToggleAlarmCodes(_row) {
     var isAlarm = $(_row).find('select[data-l1key=actionType]').val() == 'alarme';
