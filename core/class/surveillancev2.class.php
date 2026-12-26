@@ -451,21 +451,30 @@ class surveillancev2 extends eqLogic
 
     /* Enregistrement interne (états, compteurs, heures) : ne relance pas postSave (qui relit le fichier des
        commandes et recrée le listener) ; postSave ne doit s'exécuter que sur un enregistrement fait par l'utilisateur. */
-    private static $ethSaveInterne = false;
+    /* ATTENTION : pas de propriété (même statique) ajoutée à la classe : Jeedom enregistre toutes les propriétés
+       de l'équipement comme des colonnes de la base. L'indicateur est donc une variable statique de fonction. */
+    private static function ethSaveInterneFlag($_set = null)
+    {
+        static $flag = false;
+        if ($_set !== null) {
+            $flag = (bool) $_set;
+        }
+        return $flag;
+    }
 
     public static function ethSaveInterne($_eq)
     {
-        self::$ethSaveInterne = true;
+        self::ethSaveInterneFlag(true);
         try {
             $_eq->save();
         } finally {
-            self::$ethSaveInterne = false;
+            self::ethSaveInterneFlag(false);
         }
     }
 
     public function postSave()
     {
-        if (self::$ethSaveInterne) {
+        if (self::ethSaveInterneFlag()) {
             return;
         }
         try {
