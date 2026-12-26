@@ -17,8 +17,8 @@ Cette version est la reprise du plugin *Surveillance Equipement* (ethalsurveilla
 - des actions **filtrées par numéro d'alarme** ;
 - la **remise à zéro périodique** des temps d'activité et d'inactivité ;
 - des **logs détaillés** pour comprendre chaque décision du plugin.
-- la possibilité de remettre à zéro des durées des codes 2,4 et 64
 
+> **Important** — lors de l'installation depuis un fichier zip, l'**ID logique du plugin doit être exactement `surveillancev2`** (sinon Jeedom affiche « Plugin introuvable »). Après une mise à jour, faites **Ctrl+F5** pour recharger l'interface.
 
 # Configuration
 
@@ -222,19 +222,23 @@ Décocher l'option renvoie les messages vers le log général ; l'ancien fichier
 | Contexte | Signification |
 |---|---|
 | `cron` | Passage de la minute : quelle commande est surveillée et si `checkequipement` est appelé directement. |
-| `checkequipement started, déclencheur->{…}` | Le plugin se met au travail. `origine:"cron"` = déclenché par le passage de la minute (équipement analogique) ; sinon c'est le **listener** Jeedom qui l'a appelé suite à un changement de valeur de la commande surveillée. |
-| `checkequipement` | Analyse de la valeur lue : état précédent, seuils, délai avant arrêt, changement d'état, compteur. |
-| `alarmes` | Évaluation périodique des alarmes (fréquence de vérification), tests, répétitions. |
-| `doAction` | Choix des actions à exécuter ou ignorées. |
-| `ethAlarmeCode` / `ethResetAlarme` | Activation d'un code d'alarme / remise à zéro des alarmes. |
-| `ethGetValue` | Lecture des commandes internes (etat, alarme…) ; une valeur « non initialisée » est remise à sa valeur par défaut. |
+| `──────── Vérification démarrée (équipement id …, déclencheur : …)` | Le plugin se met au travail. `origine:"cron"` = déclenché par le passage de la minute (équipement analogique) ; sinon c'est le **listener** Jeedom qui l'a appelé suite à un changement de valeur de la commande surveillée. |
+| `[VÉRIF]` | Analyse de la valeur lue : état précédent, seuils, délai avant arrêt, changement d'état, compteur. |
+| `[ALARMES]` | Évaluation périodique des alarmes (fréquence de vérification), tests, répétitions. |
+| `[ACTION]` | Choix des actions à exécuter ou ignorées. |
+| `[CODE ALARME]` / `[FIN ALARME]` | Activation d'un code d'alarme / remise à zéro des alarmes. |
+| `[LECTURE]` | Lecture des commandes internes (etat, alarme…) ; une valeur « non initialisée » est remise à sa valeur par défaut. |
+
+Chaque ligne commence par le nom de l'équipement, puis une rubrique entre crochets : [CRON] (passage de la minute), [VÉRIF] (lecture et analyse de la valeur), [ALARMES] (évaluation des alarmes), [CODE ALARME] et [FIN ALARME], [ACTION], [LECTURE], [RAZ]. Une ligne `────────` marque le début de chaque vérification.
+
+Journal dédié : si la case est cochée pour un équipement, son fichier de log est automatiquement en niveau debug (les autres logs du plugin gardent le niveau réglé dans la configuration du plugin). Le bouton « Voir le log » n'apparaît que si la case est cochée et l'équipement enregistré.
 
 ## Lire un test d'alarme
 
 Chaque alarme testée produit une ligne `TEST …` listant **chaque condition** avec **OUI** ou **non**, puis le résultat :
 
 ```
-alarmes : TEST alarme 4 (temps max dépassé) : temps de fct 36060 s >= temps max 36000 s = OUI ;
+[ALARMES] TEST alarme 4 (temps max dépassé) : temps de fct 36060 s >= temps max 36000 s = OUI ;
 état=1 (marche) = OUI ; temps max(600 min) != 0 = OUI => DÉCLENCHÉ
 ```
 
@@ -246,17 +250,17 @@ L'alarme n'est déclenchée que si **toutes** les conditions sont à OUI. Il suf
 |---|---|
 | `prochaine vérification des alarmes dans 300 s (fréquence 5 min)` | Normal : les alarmes ne sont évaluées qu'à la fréquence réglée. |
 | `valeur brute lue sur … -> '60' (type analogique)` | Valeur réellement lue sur la commande surveillée. |
-| `value etat->0 value cmd ->60 min cmd->10 max cmd->50` | État actuel, valeur lue et seuils : 60 ≥ 50 → passage en marche. |
+| `état = 0 ; valeur lue = 60 ; seuil arrêt = 10 ; seuil marche = 50` | État actuel, valeur lue et seuils : 60 ≥ 50 → passage en marche. |
 | `valeur 8 <= seuil arrêt 10 => début du délai avant arrêt (…)` / `délai avant arrêt annulé` | Délai de confirmation avant de déclarer l'arrêt. |
-| `ethAlarmeCode : Alarme Code set to->4` | Le code 4 est ajouté au Code Alarme. |
-| `doAction : recherche des actions de type->alarme sens->0 parmi 6 action(s)` | Début du choix des actions. |
+| `[CODE ALARME] code ajouté au code alarme : 4` | Le code 4 est ajouté au Code Alarme. |
+| `[ACTION] recherche des actions de type->alarme sens->0 parmi 6 action(s)` | Début du choix des actions. |
 | `action … ignorée (réservée aux alarmes 64, alarme courante 4)` | Le filtre « Codes d'alarme » de l'action ne correspond pas. |
 | `action … ignorée (sans filtre : exécutée seulement à la première alarme)` | Une autre alarme était déjà active. |
 | `action … ignorée (case « Activer » décochée)` | L'action est désactivée. |
-| `Done Action->… options->{…}` | L'action a été lancée. |
+| `action exécutée : … options->{…}` | L'action a été lancée. |
 | `répétition de l'alarme 4 (période 15 min)` / `alarme 4 répétée dans 420 s` | Répétition effectuée / temps restant avant la prochaine. |
-| `RAZ périodique …` | Remise à zéro automatique (ou initialisation du décompte). |
-| `code d'alarme 64 effacé` | Fin de l'alarme 64 après remise à zéro de l'inactivité. |
+| `[RAZ] périodique …` | Remise à zéro automatique (ou initialisation du décompte). |
+| `[ALARMES] code d'alarme 64 effacé` | Fin de l'alarme 64 après remise à zéro de l'inactivité. |
 | `aucune commande surveillée renseignée, listener non créé` | Équipement enregistré sans commande surveillée : renseignez la commande. |
 
 ## Erreurs

@@ -41,17 +41,17 @@ class surveillancev2 extends eqLogic
             }
             $_option = array('equipement_id' => $eq->getId());
 
-            log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : cron : commande surveillée->' . $configCmdEquipement
+            log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : [CRON] commande surveillée->' . $configCmdEquipement
                 . ' type->' . ($equipementType !== '' ? $equipementType : 'inconnu/introuvable')
                 . ' valeur->' . (is_object($cmdEquipement) ? var_export($cmdEquipement->execCmd(), true) : 'n/a')
                 . ' etat plugin->' . $etat . ' compteur général->' . ($pGeneral == '1' ? 'oui' : 'non'));
 
             if ($equipementType === 'numeric' && $pGeneral != '1') {
                 /* Filet de sécurité : la mesure est aussi vérifiée chaque minute, même si le listener ne se déclenche pas */
-                log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : cron : mesure numérique => appel checkequipement');
+                log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : [CRON] mesure numérique => appel checkequipement');
                 self::checkequipement(array('equipement_id' => $eq->getId(), 'origine' => 'cron'));
             } else {
-                log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : cron : checkequipement non appelé par le cron (réservé à : commande numérique + pas de compteur général ; sinon traité sur changement de valeur de la commande)');
+                log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : [CRON] checkequipement non appelé par le cron (réservé à : commande numérique + pas de compteur général ; sinon traité sur changement de valeur de la commande)');
             }
 
             /* temps de fonctionnement / d'inactivité et alarmes périodiques (selon la fréquence de vérification) */
@@ -85,7 +85,7 @@ class surveillancev2 extends eqLogic
             /* première exécution : le décompte des jours commence maintenant */
             $surveillancev2->setConfiguration('lastrazperiodique', $currentTime);
             $surveillancev2->save();
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : RAZ périodique initialisée, prochaine dans ' . $jours . ' jour(s)');
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [RAZ] périodique initialisée, prochaine dans ' . $jours . ' jour(s)');
             return;
         }
         if (($currentTime - $last) < $jours * 86400) {
@@ -98,7 +98,7 @@ class surveillancev2 extends eqLogic
             $surveillancev2->setConfiguration('previoustpsfct', -$enCours);
             $surveillancev2->checkAndUpdateCmd('tempsfcttotal', 0);
             $surveillancev2->checkAndUpdateCmd('tempsfcttotal_hms', '-');
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : RAZ périodique du temps d\'activité total');
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [RAZ] périodique du temps d\'activité total');
         }
         if ($razInact == 1) {
             if ($etat == 0) {
@@ -107,7 +107,7 @@ class surveillancev2 extends eqLogic
             }
             $surveillancev2->checkAndUpdateCmd('tempsinactif', 0);
             $surveillancev2->checkAndUpdateCmd('tempsinactif_hms', $surveillancev2->ethFormatTpsFct(0));
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : RAZ périodique de la durée d\'inactivité');
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [RAZ] périodique de la durée d\'inactivité');
         }
         $surveillancev2->setConfiguration('lastrazperiodique', $currentTime);
         $surveillancev2->save();
@@ -150,7 +150,7 @@ class surveillancev2 extends eqLogic
         $keyCheck  = 'surveillancev2::lastalarmcheck::' . $surveillancev2->getId();
         $lastCheck = (int) cache::byKey($keyCheck)->getValue(0);
         if ($lastCheck > 0 && ($currentTime - $lastCheck) < ($frequence * 60 - 20)) {
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : prochaine vérification des alarmes dans ' . (($frequence * 60) - ($currentTime - $lastCheck)) . ' s (fréquence ' . $frequence . ' min)');
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] prochaine vérification des alarmes dans ' . (($frequence * 60) - ($currentTime - $lastCheck)) . ' s (fréquence ' . $frequence . ' min)');
             return;
         }
         cache::set($keyCheck, $currentTime);
@@ -171,51 +171,51 @@ class surveillancev2 extends eqLogic
         $configTempsMini           = self::ethNum($surveillancev2->ethGetDayValue($currentTime, 'tempsmini', 0));
         $configTempsMax            = self::ethNum($surveillancev2->ethGetDayValue($currentTime, 'tempsmax', 0));
 
-        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : min temps set to->' . $configTempsMini .
-                'max temps set to->' . $configTempsMax);
+        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] temps mini (min) = ' . $configTempsMini .
+                '; temps max (min) = ' . $configTempsMax);
 
         /* verification debut heure */
         if (self::ethHHMMToTimestamp($configDebutheure) !== null) {
             $debutHeure    = self::ethHHMMToTimestamp($configDebutheure);
             $debutHeureMin = $debutHeure - 120;
             $debutHeureMax = $debutHeure + 120;
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : debut heures set to->' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] heure de début prévue (min/prévue/max) = ' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
         } else {
             $debutHeure    = $currentTime;
             $debutHeureMin = $debutHeure;
             $debutHeureMax = $debutHeure;
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : debut heure default set to->' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] heure de début par défaut (min/prévue/max) = ' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
         }
 
         if (self::ethHHMMToTimestamp($configExpectedStoppedTime) === null) {
             $expectedStoppedTime    = -1;
             $expectedStoppedTimeMin = -1;
             $expectedStoppedTimeMax = -1;
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Arret prévu set to->' . $expectedStoppedTime);
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] heure d\'arrêt prévue = ' . $expectedStoppedTime);
         } else {
             $expectedStoppedTime    = self::ethHHMMToTimestamp($configExpectedStoppedTime);
             $expectedStoppedTimeMin = $expectedStoppedTime;
             $expectedStoppedTimeMax = $expectedStoppedTime + $fenetre;
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Arret prévu entre-> ' . date('H:i:s', $expectedStoppedTimeMin) . ' et ' . date('H:i:s', $expectedStoppedTimeMax));
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] arrêt prévu entre ' . date('H:i:s', $expectedStoppedTimeMin) . ' et ' . date('H:i:s', $expectedStoppedTimeMax));
         }
 
         if (self::ethHHMMToTimestamp($configExpectedStartedTime) === null) {
             $expectedStartedTime    = -1;
             $expectedStartedTimeMin = -1;
             $expectedStartedTimeMax = -1;
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Marche prévu set to->' . $expectedStartedTime);
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] heure de marche prévue = ' . $expectedStartedTime);
         } else {
             $expectedStartedTime    = self::ethHHMMToTimestamp($configExpectedStartedTime);
             $expectedStartedTimeMin = $expectedStartedTime;
             $expectedStartedTimeMax = $expectedStartedTime + $fenetre;
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Marche prévu entre-> ' . date('H:i:s', $expectedStartedTimeMin) . ' et ' . date('H:i:s', $expectedStartedTimeMax));
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] marche prévue entre ' . date('H:i:s', $expectedStartedTimeMin) . ' et ' . date('H:i:s', $expectedStartedTimeMax));
         }
 
-        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : état->' . $etat . ' alarme->' . $alarme
+        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] état->' . $etat . ' alarme->' . $alarme
             . ' temps de fonctionnement courant(s)->' . ($etat == 1 ? $currentTempsFct : 0) . ' heure->' . date('H:i:s', $currentTime));
 
         /* Alarme code 1 si pas demarré a l'heure prevu + temps mini de fonctionnement et debut heure non vide */
-        if (self::ethLogTest($surveillancev2, 'alarmes', 'alarme 1 (pas démarré à l\'heure prévue + temps mini)', [
+        if (self::ethLogTest($surveillancev2, '[ALARMES]', 'alarme 1 (pas démarré à l\'heure prévue + temps mini)', [
             'heure actuelle ' . date('H:i:s', $currentTime) . ' >= début+temps mini ' . date('H:i:s', $debutHeure + ($configTempsMini * 60)) => $currentTime >= ($debutHeure + ($configTempsMini * 60)),
             'état=0 (arrêté)' => $etat == 0,
             'temps mini(' . $configTempsMini . ' min) != 0' => $configTempsMini != 0,
@@ -223,11 +223,11 @@ class surveillancev2 extends eqLogic
             $firstAlarm = ($alarme == 0);
             self::ethRaiseAlarme($surveillancev2, 1, $alarme);
             if ($firstAlarm) {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Alarme debut heure->' . date('H:i:s', $debutHeure));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] alarme 1 : heure de début = ' . date('H:i:s', $debutHeure));
             }
         }
         /* alarme code 4 */
-        if (self::ethLogTest($surveillancev2, 'alarmes', 'alarme 4 (temps max dépassé)', [
+        if (self::ethLogTest($surveillancev2, '[ALARMES]', 'alarme 4 (temps max dépassé)', [
             'temps de fct ' . $currentTempsFct . ' s >= temps max ' . ($configTempsMax * 60) . ' s' => $currentTempsFct >= ($configTempsMax * 60),
             'état=1 (marche)' => $etat === 1,
             'temps max(' . $configTempsMax . ' min) != 0' => $configTempsMax != 0,
@@ -235,12 +235,12 @@ class surveillancev2 extends eqLogic
             $firstAlarm = ($alarme == 0);
             self::ethRaiseAlarme($surveillancev2, 4, $alarme);
             if ($firstAlarm) {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Alarme Temps Max->' . $currentTempsFct);
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] alarme 4 : temps de fonctionnement = ' . $currentTempsFct);
             }
         }
 
         /* alarme code 8 */
-        if (self::ethLogTest($surveillancev2, 'alarmes', 'alarme 8 (arrêt prévu non respecté)', [
+        if (self::ethLogTest($surveillancev2, '[ALARMES]', 'alarme 8 (arrêt prévu non respecté)', [
             'heure actuelle ' . date('H:i:s', $currentTime) . ' dans la fenêtre d\'arrêt prévu' => $currentTime >= $expectedStoppedTimeMin && $currentTime <= $expectedStoppedTimeMax,
             'état=1 (marche)' => $etat == 1,
             'arrêt prévu configuré' => $expectedStoppedTime != -1,
@@ -248,12 +248,12 @@ class surveillancev2 extends eqLogic
             $firstAlarm = ($alarme == 0);
             self::ethRaiseAlarme($surveillancev2, 8, $alarme);
             if ($firstAlarm) {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Alarme Expected Stopped Time->' . date('H:i:s', $expectedStoppedTimeMin) . '<' . date('H:i:s', $currentTime) . '>' . date('H:i:s', $expectedStoppedTimeMax));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] Alarme Expected ; heure d\'arrêt = ' . date('H:i:s', $expectedStoppedTimeMin) . '<' . date('H:i:s', $currentTime) . '>' . date('H:i:s', $expectedStoppedTimeMax));
             }
         }
 
         /* alarme code 16 */
-        if (self::ethLogTest($surveillancev2, 'alarmes', 'alarme 16 (marche prévue non respectée)', [
+        if (self::ethLogTest($surveillancev2, '[ALARMES]', 'alarme 16 (marche prévue non respectée)', [
             'heure actuelle ' . date('H:i:s', $currentTime) . ' dans la fenêtre de marche prévue' => $currentTime >= $expectedStartedTimeMin && $currentTime <= $expectedStartedTimeMax,
             'état=0 (arrêté)' => $etat == 0,
             'marche prévue configurée' => $expectedStartedTime != -1,
@@ -261,12 +261,12 @@ class surveillancev2 extends eqLogic
             $firstAlarm = ($alarme == 0);
             self::ethRaiseAlarme($surveillancev2, 16, $alarme);
             if ($firstAlarm) {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Alarme Expected Started Time->' . date('H:i:s', $expectedStartedTimeMin) . '<' . date('H:i:s', $currentTime) . '>' . date('H:i:s', $expectedStartedTimeMax));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] Alarme Expected heure de démarrage = ' . date('H:i:s', $expectedStartedTimeMin) . '<' . date('H:i:s', $currentTime) . '>' . date('H:i:s', $expectedStartedTimeMax));
             }
         }
         /* alarme code 64 : inactivité trop longue (sa répétition éventuelle est gérée comme pour toutes les alarmes) */
         $inactiviteMax = self::ethNum($surveillancev2->ethGetDayValue($currentTime, 'inactivitemax', 0));
-        if (self::ethLogTest($surveillancev2, 'alarmes', 'alarme 64 (inactivité trop longue)', [
+        if (self::ethLogTest($surveillancev2, '[ALARMES]', 'alarme 64 (inactivité trop longue)', [
             'état=0 (arrêté)' => $etat == 0,
             'durée d\'inactivité max (' . $inactiviteMax . ' min) != 0' => $inactiviteMax != 0,
             'inactif depuis ' . $dureeInactif . ' s >= max ' . ($inactiviteMax * 60) . ' s' => $dureeInactif >= ($inactiviteMax * 60),
@@ -274,7 +274,7 @@ class surveillancev2 extends eqLogic
             $firstAlarm = ($alarme == 0);
             self::ethRaiseAlarme($surveillancev2, 64, $alarme);
             if ($firstAlarm) {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : Alarme inactivité->' . $dureeInactif . ' s');
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] alarme 64 : inactif depuis ' . $dureeInactif . ' s');
             }
         }
 
@@ -302,11 +302,11 @@ class surveillancev2 extends eqLogic
                 continue;
             }
             if (($currentTime - $last) >= ($periode * 60 - 20)) {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : répétition de l\'alarme ' . $code . ' (période ' . $periode . ' min)');
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] répétition de l\'alarme ' . $code . ' (période ' . $periode . ' min)');
                 self::doAction('ethalEqAction', 'alarme', 0, $surveillancev2, $code, [], true);
                 cache::set($key, $currentTime);
             } else {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : alarmes : alarme ' . $code . ' répétée dans ' . (($periode * 60) - ($currentTime - $last)) . ' s');
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] alarme ' . $code . ' répétée dans ' . (($periode * 60) - ($currentTime - $last)) . ' s');
             }
         }
     }
@@ -325,7 +325,7 @@ class surveillancev2 extends eqLogic
         $nom  = self::ethLogName($eq);
         if ($type == 'fonctionnement') {
             if ($etat != 1) {
-                log::add($nom, 'debug', $eq->getName() . ' : RAZ durée de fonctionnement ignorée (équipement à l\'arrêt)');
+                log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée de fonctionnement ignorée (équipement à l\'arrêt)');
                 return;
             }
             $depuis = $now - (int) self::ethNum($eq->getConfiguration('startedtime', 0));
@@ -337,10 +337,10 @@ class surveillancev2 extends eqLogic
             $eq->checkAndUpdateCmd('tempsfct_hms', $eq->ethFormatTpsFct(0));
             self::ethClearCode($eq, 2);
             self::ethClearCode($eq, 4);
-            log::add($nom, 'debug', $eq->getName() . ' : RAZ durée de fonctionnement (marche en cours repartie de 0, alarmes 2 et 4 effacées)');
+            log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée de fonctionnement (marche en cours repartie de 0, alarmes 2 et 4 effacées)');
         } else {
             if ($etat != 0) {
-                log::add($nom, 'debug', $eq->getName() . ' : RAZ durée d\'inactivité ignorée (équipement en marche)');
+                log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée d\'inactivité ignorée (équipement en marche)');
                 return;
             }
             $eq->setConfiguration('stoppedtime', $now);
@@ -348,7 +348,7 @@ class surveillancev2 extends eqLogic
             $eq->checkAndUpdateCmd('tempsinactif', 0);
             $eq->checkAndUpdateCmd('tempsinactif_hms', $eq->ethFormatTpsFct(0));
             self::ethClearCode($eq, 64);
-            log::add($nom, 'debug', $eq->getName() . ' : RAZ durée d\'inactivité (repartie de 0, alarme 64 effacée)');
+            log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée d\'inactivité (repartie de 0, alarme 64 effacée)');
         }
     }
 
@@ -367,7 +367,7 @@ class surveillancev2 extends eqLogic
         if ($reste == 0) {
             $eq->checkAndUpdateCmd('alarme', 0);
         }
-        log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : code d\'alarme ' . $code . ' effacé');
+        log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : [ALARMES] code d\'alarme ' . $code . ' effacé');
     }
 
     /*
@@ -451,13 +451,14 @@ class surveillancev2 extends eqLogic
         if ($nom === '') {
             return 'surveillancev2';
         }
-        /* le fichier dédié reprend le niveau de log réglé pour le plugin (copié une fois par exécution) */
+        /* journal dédié : ce fichier est forcé en niveau DEBUG (les autres logs du plugin gardent le niveau réglé
+           dans la configuration du plugin). Écrit une seule fois par exécution, et seulement si nécessaire. */
         if (!isset($synchro[$nom])) {
             $synchro[$nom] = true;
             try {
-                $niveau = config::byKey('log::level::surveillancev2', 'core', '');
-                if ($niveau !== '' && $niveau !== null && config::byKey('log::level::' . $nom, 'core', '') != $niveau) {
-                    config::save('log::level::' . $nom, $niveau, 'core');
+                $debug = array('100' => '1', '200' => '0', '300' => '0', '400' => '0', '1000' => '0', 'default' => '0');
+                if (config::byKey('log::level::' . $nom, 'core', '') != $debug) {
+                    config::save('log::level::' . $nom, $debug, 'core');
                 }
             } catch (\Throwable $e) {
                 /* sans incidence : le fichier utilisera le niveau par défaut de Jeedom */
@@ -496,13 +497,17 @@ class surveillancev2 extends eqLogic
         if ($this->getConfiguration('logdedie', 0) == 1 && trim((string) $this->getConfiguration('lognom', '')) === '') {
             $this->setConfiguration('lognom', $this->ethBuildLogName());
         }
+        /* applique tout de suite le niveau debug au fichier dédié */
+        if ($this->getConfiguration('logdedie', 0) == 1) {
+            self::ethLogName($this);
+        }
     }
 
     public function preRemove()
     {
         $listener = listener::byClassAndFunction('surveillancev2', 'checkequipement', ['equipement_id' => $this->getId()]);
         if (is_object($listener)) {
-            log::add(self::ethLogName($this), 'debug', 'Suppression du listener->checkequipement');
+            log::add(self::ethLogName($this), 'debug', 'suppression du listener');
             $listener->remove();
         }
         /* supprime le fichier de log dédié de cet équipement s'il existe */
@@ -530,11 +535,11 @@ class surveillancev2 extends eqLogic
     public static function checkequipement($_option)
     {
         $surveillancev2 = surveillancev2::byId($_option['equipement_id']);
-        log::add(self::ethLogName($surveillancev2), 'debug', 'checkequipement started, déclencheur->' . json_encode($_option));
+        log::add(self::ethLogName($surveillancev2), 'debug', '──────── Vérification démarrée (équipement id ' . (isset($_option['equipement_id']) ? $_option['equipement_id'] : '?') . ', déclencheur : ' . (isset($_option['origine']) ? $_option['origine'] : 'changement de valeur de la commande surveillée') . ')');
 
         if (is_object($surveillancev2) && $surveillancev2->getIsEnable() == 1) {
 
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : equipement trouvé et actif');
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] équipement trouvé et actif, analyse en cours');
 
             $equipementType         = '';
             $currentTime            = time();
@@ -568,43 +573,43 @@ class surveillancev2 extends eqLogic
             $configTempsMax            = self::ethNum($surveillancev2->ethGetDayValue($currentTime, 'tempsmax', 0));
             $configCptAlarmeHaute      = self::ethNum($surveillancev2->ethGetDayValue($currentTime, 'cptalarmehaute', 0));
 
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : min temps set to ->' . $configTempsMini .
-                    ' max temps set to ->' . $configTempsMax .
-                    ' min puissance set to->' . $minPuissance .
-                    ' max puissance set to->' . $maxPuissance .
-                    ' puissance set to ->' . $puissance);
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] réglages : temps mini (min) = ' . $configTempsMini .
+                    ' ; temps max (min) = ' . $configTempsMax .
+                    ' ; seuil arrêt = ' . $minPuissance .
+                    ' ; seuil marche = ' . $maxPuissance .
+                    ' ; valeur = ' . $puissance);
 
             /* verification debut heure */
             if (self::ethHHMMToTimestamp($configDebutheure) !== null) {
                 $debutHeure    = self::ethHHMMToTimestamp($configDebutheure);
                 $debutHeureMin = $debutHeure - 120;
                 $debutHeureMax = $debutHeure + 120;
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : debut heures set to->' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] heure de début prévue (min/prévue/max) = ' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
             } else {
                 $debutHeure    = $currentTime;
                 $debutHeureMin = $debutHeure;
                 $debutHeureMax = $debutHeure;
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : debut heure default set to->' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] heure de début par défaut (min/prévue/max) = ' . date('H:i:s', $debutHeureMin) . '/' . date('H:i:s', $debutHeure) . '/' . date('H:i:s', $debutHeureMax));
             }
 
             if (self::ethHHMMToTimestamp($configExpectedStoppedTime) === null) {
                 $expectedStoppedTime = -1;
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Arret prévu set to->' . $expectedStoppedTime);
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] heure d\'arrêt prévue = ' . $expectedStoppedTime);
             } else {
                 $expectedStoppedTime    = self::ethHHMMToTimestamp($configExpectedStoppedTime);
                 $expectedStoppedTimeMin = $expectedStoppedTime;
                 $expectedStoppedTimeMax = $expectedStoppedTime + 310;
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Arret prévu entre ->' . date('H:i:s', $expectedStoppedTimeMin) . ' et ' . date('H:i:s', $expectedStoppedTimeMax));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] arrêt prévu entre ' . date('H:i:s', $expectedStoppedTimeMin) . ' et ' . date('H:i:s', $expectedStoppedTimeMax));
             }
 
             if (self::ethHHMMToTimestamp($configExpectedStartedTime) === null) {
                 $expectedStartedTime = -1;
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Marche prévu set to->' . $expectedStartedTime);
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] heure de marche prévue = ' . $expectedStartedTime);
             } else {
                 $expectedStartedTime    = self::ethHHMMToTimestamp($configExpectedStartedTime);
                 $expectedStartedTimeMin = $expectedStartedTime;
                 $expectedStartedTimeMax = $expectedStartedTime + 310;
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Marche prévu entre ->' . date('H:i:s', $expectedStartedTimeMin) . ' et ' . date('H:i:s', $expectedStartedTimeMax));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] marche prévue entre ' . date('H:i:s', $expectedStartedTimeMin) . ' et ' . date('H:i:s', $expectedStartedTimeMax));
             }
 
             /* Verification de la commande de mesure de l'equipement */
@@ -612,20 +617,20 @@ class surveillancev2 extends eqLogic
             if (is_object($cmdEquipement)) {
                 if ($cmdEquipement->getSubType() === 'numeric') {
                     $equipementType = 'numeric';
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Numeric : Power measurement name->' . $cmdEquipement->getHumanName() . ' Power measurement value->' . $cmdEquipement->execCmd());
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] commande analogique : ' . $cmdEquipement->getHumanName() . ' ; valeur = ' . $cmdEquipement->execCmd());
                 } elseif ($cmdEquipement->getSubType() === 'binary') {
                     $equipementType = 'binary';
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Binary : Equipement Cmd name->' . $cmdEquipement->getHumanName() . ' Cmd equipement state->' . $cmdEquipement->execCmd());
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] commande logique : ' . $cmdEquipement->getHumanName() . ' ; état = ' . $cmdEquipement->execCmd());
                 } else {
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : NOT Binary/Numeric : Equipement Cmd name->' . $cmdEquipement->getHumanName());
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] type de commande non reconnu : ' . $cmdEquipement->getHumanName());
                 }
             } else {
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Equipment cmd not found');
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] commande surveillée introuvable');
                 return;
             }
 
             $cmdValue = $cmdEquipement->execCmd();
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : valeur brute lue sur ' . $cmdEquipement->getHumanName() . '->' . var_export($cmdValue, true) . ' (type ' . $equipementType . ')');
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] valeur brute lue sur ' . $cmdEquipement->getHumanName() . '->' . var_export($cmdValue, true) . ' (type ' . $equipementType . ')');
             $compteur = self::ethNum($surveillancev2->getCmd(null, 'count')->execCmd());
 
             if ($pGeneral == '1' && $equipementType == 'numeric') {
@@ -633,7 +638,7 @@ class surveillancev2 extends eqLogic
                 $minPuissance      = 0;
                 $maxPuissance      = 0;
                 $minPuissanceDelai = 0;
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : cpt général =1, min/max cmd set to->0');
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] compteur général : seuils min/max mis à 0');
             }
 
             if ($equipementType == 'binary') {
@@ -647,9 +652,9 @@ class surveillancev2 extends eqLogic
                 if ($inverse == '1') {
                     $cmdValue = !$cmdValue;
                 }
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : binary cmd, max cmd set to->1 min cmd set to->0 inverse->' . $inverse);
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] commande logique : seuil marche = 1, seuil arrêt = 0, inversé = ' . $inverse);
             }
-            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value etat->' . $etat . ' value cmd ->' . $cmdValue . ' min cmd->' . $minPuissance . ' max cmd->' . $maxPuissance);
+            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] état = ' . $etat . ' ; valeur lue = ' . $cmdValue . ' ; seuil arrêt = ' . $minPuissance . ' ; seuil marche = ' . $maxPuissance);
             /*
               0903 < 2330 < 0907
               2327 < 2330 < 2333
@@ -657,7 +662,7 @@ class surveillancev2 extends eqLogic
 
             if ($equipementType == 'numeric' || $equipementType == 'binary') {
 
-                if (self::ethLogTest($surveillancev2, 'checkequipement', 'démarrage équipement', [
+                if (self::ethLogTest($surveillancev2, '[VÉRIF]', 'démarrage équipement', [
                     'valeur ' . $cmdValue . ' >= seuil marche ' . $maxPuissance => $cmdValue >= $maxPuissance,
                     'état=0 (arrêté)' => $etat == 0,
                     'dans la plage d\'heure de début (ou aucune heure de début)' => (($currentTime >= $debutHeureMin && $currentTime <= $debutHeureMax) || $debutHeureMin == $debutHeure),
@@ -683,26 +688,26 @@ class surveillancev2 extends eqLogic
                     }
                     $alarme = 0;
 
-                    if (self::ethLogTest($surveillancev2, 'checkequipement', 'alarme 32 (compteur haut)', [
+                    if (self::ethLogTest($surveillancev2, '[VÉRIF]', 'alarme 32 (compteur haut)', [
                         'compteur ' . ($compteur + 1) . ' >= seuil ' . $configCptAlarmeHaute => ($compteur + 1) >= $configCptAlarmeHaute,
                         'seuil != 0' => $configCptAlarmeHaute != 0,
                     ])) {
                         $firstAlarm = ($alarme == 0);
                         self::ethRaiseAlarme($surveillancev2, 32, $alarme);
                         if ($firstAlarm) {
-                            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Valeur compteur haute->' . $surveillancev2->getCmd(null, 'count')->execCmd());
+                            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] valeur du compteur haut : ' . $surveillancev2->getCmd(null, 'count')->execCmd());
                         }
-                        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value change etat->' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
+                        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
                     }
                     self::doAction('ethalEqAction', 'etat', 0, $surveillancev2);
                 }
 
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value memoCurrentTimeStatus->' . $memoCurrentTimeStatus . ' value minPuissanceDelaiReach->' . $minPuissanceDelaiReach . ' value memoCurrentTime+minPuissanceDelai->' . ($memoCurrentTime + ($minPuissanceDelai * 60)));
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value change etat->' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] value memoCurrentTimeStatus->' . $memoCurrentTimeStatus . ' value minPuissanceDelaiReach->' . $minPuissanceDelaiReach . ' value memoCurrentTime+minPuissanceDelai->' . ($memoCurrentTime + ($minPuissanceDelai * 60)));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
 
                 /* gestion du delai sur la puissance mini */
                 if ($cmdValue <= $minPuissance && $etat == 1 && $equipementType == 'numeric' && $pGeneral != '1' && $memoCurrentTimeStatus == 0) {
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : valeur ' . $cmdValue . ' <= seuil arrêt ' . $minPuissance . ' => début du délai avant arrêt (' . $minPuissanceDelai . ' min)');
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] valeur ' . $cmdValue . ' <= seuil arrêt ' . $minPuissance . ' => début du délai avant arrêt (' . $minPuissanceDelai . ' min)');
                     $memoCurrentTime       = $currentTime;
                     $memoCurrentTimeStatus = 1;
                     $surveillancev2->setConfiguration('memocurrenttime', $memoCurrentTime);
@@ -711,7 +716,7 @@ class surveillancev2 extends eqLogic
                 }
 
                 if ($cmdValue >= $minPuissance && $etat == 1 && $equipementType == 'numeric' && $pGeneral != '1' && $memoCurrentTimeStatus == 1) {
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : valeur ' . $cmdValue . ' >= seuil arrêt ' . $minPuissance . ' => délai avant arrêt annulé');
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] valeur ' . $cmdValue . ' >= seuil arrêt ' . $minPuissance . ' => délai avant arrêt annulé');
                     $memoCurrentTime       = $currentTime;
                     $memoCurrentTimeStatus = 0;
                     $surveillancev2->setConfiguration('memocurrenttime', $memoCurrentTime);
@@ -724,13 +729,13 @@ class surveillancev2 extends eqLogic
                     $minPuissanceDelaiReach = 1;
                 }
 
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value memoCurrentTimeStatus->' . $memoCurrentTimeStatus . ' value minPuissanceDelaiReach->' . $minPuissanceDelaiReach . ' value memoCurrentTime+minPuissanceDelai->' . ($memoCurrentTime + ($minPuissanceDelai * 60)));
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value change etat->' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] value memoCurrentTimeStatus->' . $memoCurrentTimeStatus . ' value minPuissanceDelaiReach->' . $minPuissanceDelaiReach . ' value memoCurrentTime+minPuissanceDelai->' . ($memoCurrentTime + ($minPuissanceDelai * 60)));
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
 
 
                 $stopDirect = ($cmdValue <= $minPuissance && ($equipementType == 'binary' || $pGeneral == '1') && $etat == 1);
                 $stopDelai  = ($minPuissanceDelaiReach == 1 && $etat == 1);
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : TEST arrêt équipement : '
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] TEST arrêt équipement : '
                     . 'arrêt direct (valeur ' . $cmdValue . ' <= seuil arrêt ' . $minPuissance . ' ; binaire ou compteur général ; état=1) = ' . ($stopDirect ? 'OUI' : 'non')
                     . ' ; arrêt après délai (délai atteint=' . $minPuissanceDelaiReach . ' ; état=1) = ' . ($stopDelai ? 'OUI' : 'non')
                     . ' => ' . (($stopDirect || $stopDelai) ? 'DÉCLENCHÉ' : 'non déclenché'));
@@ -763,34 +768,34 @@ class surveillancev2 extends eqLogic
                     $surveillancev2->checkAndUpdateCmd('tempsfcttotal_hms', $fmtCurrentTempsFctTotal);
 
                     /* Alarme Code 2 */
-                    if (self::ethLogTest($surveillancev2, 'checkequipement', 'alarme 2 (arrêt avant temps mini)', [
+                    if (self::ethLogTest($surveillancev2, '[VÉRIF]', 'alarme 2 (arrêt avant temps mini)', [
                         'temps de fct ' . $currentTempsFct . ' s <= temps mini ' . ($configTempsMini * 60) . ' s' => $currentTempsFct <= ($configTempsMini * 60),
                         'temps mini(' . $configTempsMini . ' min) != 0' => $configTempsMini != 0,
                     ])) {
                         $firstAlarm = ($alarme == 0);
                         self::ethRaiseAlarme($surveillancev2, 2, $alarme);
                         if ($firstAlarm) {
-                            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Temps min, alarme set to->1');
+                            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] alarme 2 (temps mini non atteint) : alarme = 1');
                         }
                     }
 
-                    if (self::ethLogTest($surveillancev2, 'checkequipement', 'alarme 4 à l\'arrêt (temps max dépassé)', [
+                    if (self::ethLogTest($surveillancev2, '[VÉRIF]', 'alarme 4 à l\'arrêt (temps max dépassé)', [
                         'temps de fct ' . $currentTempsFct . ' s >= temps max ' . ($configTempsMax * 60) . ' s' => $currentTempsFct >= ($configTempsMax * 60),
                         'temps max(' . $configTempsMax . ' min) != 0' => $configTempsMax != 0,
                     ])) {
                         $firstAlarm = ($alarme == 0);
                         self::ethRaiseAlarme($surveillancev2, 4, $alarme);
                         if ($firstAlarm) {
-                            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Temps max, alarme set to->1');
+                            log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] alarme 4 (temps max dépassé) : alarme = 1');
                         }
                     }
 
                     self::doAction('ethalEqAction', 'etat', 1, $surveillancev2);
 
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : Started Time->' . $surveillancev2->getConfiguration('startedtime') . ' Stopped Time->' . $currentTime);
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value Temps mini(sec)->' . ($configTempsMini * 60) . ' Valeur Current Temps de fct->' . $currentTempsFct);
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value Temps max(sec)->' . ($configTempsMax * 60) . ' Valeur Current Temps de fct->' . $currentTempsFct);
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : checkequipement : value change etat->' . $etat);
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] heure de démarrage = ' . $surveillancev2->getConfiguration('startedtime') . ' ; heure d\'arrêt = ' . $currentTime);
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] temps mini (s) = ' . ($configTempsMini * 60) . ' ; temps de fonctionnement (s) = ' . $currentTempsFct);
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] temps max (s) = ' . ($configTempsMax * 60) . ' ; temps de fonctionnement (s) = ' . $currentTempsFct);
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat);
                 }
             }
 
@@ -902,7 +907,7 @@ class surveillancev2 extends eqLogic
             cache::set('surveillancev2::lastrepeat::' . $eq->getId() . '::' . $c, 0);
         }
         self::doAction('ethalEqAction', 'alarme', 1, $eq, null, $activeCodes);
-        log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : ethResetAlarme : Alarme Reset');
+        log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : [FIN ALARME] toutes les alarmes remises à 0');
     }
 
     private function ethAlarmeCode($code)
@@ -910,13 +915,13 @@ class surveillancev2 extends eqLogic
 
         //$alCode = $eq->getConfiguration('alarmecode'.$code);
         $alCode = $this->getCmd(null, 'code_alarme')->getConfiguration('ethalarmecode' . $code);
-        log::add(self::ethLogName($this), 'debug', $this->getName() . ' : ethAlarmeCode : check Alarme Code ' . $code . ' current value->' . $alCode);
+        log::add(self::ethLogName($this), 'debug', $this->getName() . ' : [CODE ALARME] ajout du code ' . $code . ' (code alarme actuel = ' . $alCode . ')');
 
         if ($alCode != 1) {
             $this->checkAndUpdateCmd('code_alarme', self::ethNum($this->getCmd(null, 'code_alarme')->execCmd()) + $code);
             $this->getCmd(null, 'code_alarme')->setConfiguration('ethalarmecode' . $code, 1);
             $this->getCmd(null, 'code_alarme')->save();
-            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : ethAlarmeCode : Alarme Code set to->' . $code);
+            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : [CODE ALARME] code ajouté au code alarme : ' . $code);
             return true;
         }
         return false;
@@ -978,7 +983,7 @@ class surveillancev2 extends eqLogic
         } else {
             $result = strval(floor($_val / (3600 * 24))) . 'j ' . gmdate('H:i:s', $_val);
         }
-        log::add(self::ethLogName($this), 'debug', 'Function : ethFormatTpsFct : Temps Fct->' . $result);
+        log::add(self::ethLogName($this), 'debug', 'mise en forme du temps de fonctionnement : ' . $result);
         return $result;
     }
 
@@ -989,10 +994,10 @@ class surveillancev2 extends eqLogic
             $raw = $result;
             $this->checkAndUpdateCmd($_name, $_default);
             $result = $_default;
-            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : ethGetValue : ' . $_name . ' valeur non initialisée (' . var_export($raw, true) . ') => initialisée à->' . $result);
+            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : [LECTURE] ' . $_name . ' valeur non initialisée (' . var_export($raw, true) . ') => initialisée à->' . $result);
         } else {
             $result = (int) $result;
-            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : ethGetValue : ' . $_name . ' return value->' . $result);
+            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : [LECTURE] ' . $_name . ' valeur = ' . $result);
         }
         return $result;
     }
@@ -1018,14 +1023,14 @@ class surveillancev2 extends eqLogic
         if (!is_array($actions)) {
             return;
         }
-        log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : doAction : recherche des actions de type->' . $_type . ' sens->' . $_sens . ' parmi ' . count($actions) . ' action(s) configurée(s)');
+        log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] recherche des actions de type->' . $_type . ' sens->' . $_sens . ' parmi ' . count($actions) . ' action(s) configurée(s)');
         foreach ($actions as $action) {
             if (!isset($action['cmd'], $action['actionSens'], $action['actionType'])) {
                 continue;
             }
             /* A revoir pas tres clair
               if (is_object($cmd) && $this->getId() == $cmd->getEqLogic_id()) {
-              log::add('surveillancev2', 'debug', 'Action-> Oups Cmd probleme');
+              log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] commande de l\'action introuvable');
               continue;
               }
              */
@@ -1036,15 +1041,15 @@ class surveillancev2 extends eqLogic
                     $codes = self::ethParseCodes(isset($action['alarmCodes']) ? $action['alarmCodes'] : '');
                     if ($_sens == 0) {
                         if (!empty($codes) && !in_array((int) $_code, $codes, true)) {
-                            log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : doAction : action ' . $action['cmd'] . ' ignorée (réservée aux alarmes ' . implode(',', $codes) . ', alarme courante ' . $_code . ')');
+                            log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] action ' . $action['cmd'] . ' ignorée (réservée aux alarmes ' . implode(',', $codes) . ', alarme courante ' . $_code . ')');
                             continue;
                         }
                         if (empty($codes) && !$_first) {
-                            log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : doAction : action ' . $action['cmd'] . ' ignorée (sans filtre : exécutée seulement à la première alarme)');
+                            log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] action ' . $action['cmd'] . ' ignorée (sans filtre : exécutée seulement à la première alarme)');
                             continue;
                         }
                     } elseif (!empty($codes) && count(array_intersect($codes, $_activeCodes)) == 0) {
-                        log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : doAction : action ' . $action['cmd'] . ' ignorée à la fin d\'alarme (réservée aux alarmes ' . implode(',', $codes) . ', actives ' . implode(',', $_activeCodes) . ')');
+                        log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] action ' . $action['cmd'] . ' ignorée à la fin d\'alarme (réservée aux alarmes ' . implode(',', $codes) . ', actives ' . implode(',', $_activeCodes) . ')');
                         continue;
                     }
                 }
@@ -1053,12 +1058,12 @@ class surveillancev2 extends eqLogic
                     if (isset($action['options'])) {
                         $options = $action['options'];
                     }
-                    log::add(self::ethLogName($_eq), 'debug', 'Prepare for Action->' . $action['cmd'] . ' type->' . $action['actionType'] . '/' . $_type . ' Sens->' . $action['actionSens'] . '/' . $_sens);
+                    log::add(self::ethLogName($_eq), 'debug', 'action en préparation : ' . $action['cmd'] . ' type->' . $action['actionType'] . '/' . $_type . ' Sens->' . $action['actionSens'] . '/' . $_sens);
                     if (isset($options['enable']) && $options['enable'] == '1') {
-                        log::add(self::ethLogName($_eq), 'debug', 'Done Action->' . $action['cmd'] . ' type->' . $action['actionType'] . '/' . $_type . ' Sens->' . $action['actionSens'] . '/' . $_sens . ' options->' . json_encode($options));
+                        log::add(self::ethLogName($_eq), 'debug', 'action exécutée : ' . $action['cmd'] . ' type->' . $action['actionType'] . '/' . $_type . ' Sens->' . $action['actionSens'] . '/' . $_sens . ' options->' . json_encode($options));
                         scenarioExpression::createAndExec('action', $action['cmd'], $options);
                     } else {
-                        log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : doAction : action ' . $action['cmd'] . ' ignorée (case « Activer » décochée)');
+                        log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] action ' . $action['cmd'] . ' ignorée (case « Activer » décochée)');
                     }
                 } catch (\Throwable $e) {
                     log::add(self::ethLogName($_eq), 'error', __('Erreur lors de l\'éxecution de ', __FILE__) . $action['cmd'] . __('. Détails : ', __FILE__) . $e->getMessage());
@@ -1095,7 +1100,7 @@ class surveillancev2 extends eqLogic
             log::add(self::ethLogName($this), 'error', 'format fichier commande json mauvais');
             return;
         }
-        log::add(self::ethLogName($this), 'debug', 'fichier commande ok');
+        log::add(self::ethLogName($this), 'debug', 'fichier de description des commandes trouvé');
         /* create command */
         $commands = $device['commands'];
         $existingCmds = $this->getCmd();
@@ -1114,13 +1119,13 @@ class surveillancev2 extends eqLogic
                 $cmd->setEqLogic_id($this->getId());
                 utils::a2o($cmd, $command);
                 $cmd->save();
-                log::add(self::ethLogName($this), 'debug', 'Creation de la commande->' . $command['logicalId']);
+                log::add(self::ethLogName($this), 'debug', 'création de la commande : ' . $command['logicalId']);
             /*
             } else {
                 $cmd = surveillancev2Cmd::byEqLogicIdAndLogicalId($this->getId(), $command['logicalId']);
                 utils::a2o($cmd, $command);
                 $cmd->save();
-                log::add(self::ethLogName($this), 'debug', 'Mise à jour de la commande->' . $command['logicalId']);
+                log::add(self::ethLogName($this), 'debug', 'mise à jour de la commande : ' . $command['logicalId']);
             */
             }
 
@@ -1138,7 +1143,7 @@ class surveillancev2 extends eqLogic
         } elseif ($this->getIsEnable() == 1) {
             $listener = listener::byClassAndFunction('surveillancev2', 'checkequipement', array('equipement_id' => $this->getId()));
             if (!is_object($listener)) {
-                log::add(self::ethLogName($this), 'debug', 'Création du listener->checkequipement');
+                log::add(self::ethLogName($this), 'debug', 'création du listener');
                 $listener = new listener();
             }
             $listener->setClass('surveillancev2');
@@ -1148,7 +1153,7 @@ class surveillancev2 extends eqLogic
             $listener->addEvent($this->getConfiguration('cmdequipement'));
 
             $listener->save();
-            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : Mise à jour du listener->checkequipement id->' . $listener->getId() . ' événement surveillé->' . $this->getConfiguration('cmdequipement') . ' option->' . json_encode($listener->getOption()));
+            log::add(self::ethLogName($this), 'debug', $this->getName() . ' : mise à jour du listener, id = ' . $listener->getId() . ' événement surveillé->' . $this->getConfiguration('cmdequipement') . ' option->' . json_encode($listener->getOption()));
         }
     }
 
@@ -1244,28 +1249,28 @@ class surveillancev2Cmd extends cmd
     {
         $surveillancev2 = $this->getEqLogic();
 
-        log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'action->' . $this->getLogicalId());
+        log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'commande action exécutée : ' . $this->getLogicalId());
 
         if ($this->getLogicalId() == 'setcountplus') {
             $compteur = surveillancev2::ethNum($surveillancev2->getCmd(null, 'count')->execCmd());
             $surveillancev2->checkAndUpdateCmd('count', $compteur + 1);
-            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'Set Compteurs plus 1');
+            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'compteur +1');
         }
         if ($this->getLogicalId() == 'setcountmoins') {
             $compteur = surveillancev2::ethNum($surveillancev2->getCmd(null, 'count')->execCmd());
             $surveillancev2->checkAndUpdateCmd('count', $compteur - 1);
-            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'Set Compteurs moins 1');
+            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'compteur -1');
         }
         if ($this->getLogicalId() == 'razcount') {
             $surveillancev2->checkAndUpdateCmd('count', 0);
-            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ Compteurs');
+            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ du compteur');
         }
         if ($this->getLogicalId() == 'raztempsfcttotal') {
             $surveillancev2->checkAndUpdateCmd('tempsfcttotal', 0);
             $surveillancev2->checkAndUpdateCmd('tempsfcttotal_hms', '-');
             $surveillancev2->setConfiguration('previoustpsfct', 0);
             $surveillancev2->save();
-            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ Temps Fct Total');
+            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ du temps d\'activité total');
         }
         if ($this->getLogicalId() == 'raztempsfct') {
             surveillancev2::ethRazDuree($surveillancev2, 'fonctionnement');
@@ -1279,7 +1284,7 @@ class surveillancev2Cmd extends cmd
             $surveillancev2->setConfiguration('previoustpsfct', 0);
             $surveillancev2->checkAndUpdateCmd('count', 0);
             $surveillancev2->save();
-            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ All');
+            log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ de tout (compteur et temps)');
         }
     }
 

@@ -1,6 +1,8 @@
 # Changelog Surveillance Equipement V2
 
 ## Version courante
+- Journal dédié : niveau debug forcé pour ce fichier uniquement, lien « Voir le log » masqué si la case est décochée.
+- Logs de debug plus lisibles : rubriques entre crochets, libellés en français, séparateur à chaque vérification.
 - Deux commandes action : « RAZ Durée Fonctionnement (alarmes 2 et 4) » et « RAZ Durée Inactivité (alarme 64) ».
 - Option « Journal dédié » : un fichier de log propre à chaque équipement (case à cocher par équipement).
 - Compatibilité Jeedom 4.4+ / PHP 8, plugin renommé `surveillancev2`.
