@@ -1,6 +1,9 @@
 # Changelog Surveillance Equipement V2
 
 ## Version courante
+- La répétition d'une alarme s'arrête dès que sa condition n'est plus vraie (alarme 2 jamais répétée).
+- Correction : une vérification n'est plus exécutée deux fois à chaque changement de valeur (verrou par équipement, déclenchement en double ignoré, listeners en double supprimés).
+- Correction : les enregistrements internes (états, compteurs) ne relancent plus la création des commandes et du listener.
 - Journal dédié : niveau debug forcé pour ce fichier uniquement, lien « Voir le log » masqué si la case est décochée.
 - Logs de debug plus lisibles : rubriques entre crochets, libellés en français, séparateur à chaque vérification.
 - Deux commandes action : « RAZ Durée Fonctionnement (alarmes 2 et 4) » et « RAZ Durée Inactivité (alarme 64) ».
