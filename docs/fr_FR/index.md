@@ -18,7 +18,6 @@ Cette version est la reprise du plugin *Surveillance Equipement* (ethalsurveilla
 - la **remise à zéro périodique** des temps d'activité et d'inactivité ;
 - des **logs détaillés** pour comprendre chaque décision du plugin.
 
-> **Important** — lors de l'installation depuis un fichier zip, l'**ID logique du plugin doit être exactement `surveillancev2`** (sinon Jeedom affiche « Plugin introuvable »). Après une mise à jour, faites **Ctrl+F5** pour recharger l'interface.
 
 # Configuration
 
