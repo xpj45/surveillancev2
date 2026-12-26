@@ -1202,6 +1202,23 @@ class surveillancev2 extends eqLogic
                 utils::a2o($cmd, $command);
                 $cmd->save();
                 log::add(self::ethLogName($this), 'debug', 'création de la commande : ' . $command['logicalId']);
+            } elseif (isset($command['order'])) {
+                /* commande existante : on ne met à jour que sa place dans la tuile (ordre et retour à la ligne),
+                   sans toucher aux autres réglages faits par l'utilisateur (nom, historique, widget…) */
+                $retour  = (isset($command['display']['forceReturnLineBefore']) && $command['display']['forceReturnLineBefore']) ? '1' : '0';
+                $change  = false;
+                if ((string) $cmd->getOrder() !== (string) $command['order']) {
+                    $cmd->setOrder($command['order']);
+                    $change = true;
+                }
+                if ((string) $cmd->getDisplay('forceReturnLineBefore', '0') !== $retour) {
+                    $cmd->setDisplay('forceReturnLineBefore', $retour);
+                    $change = true;
+                }
+                if ($change) {
+                    $cmd->save();
+                    log::add(self::ethLogName($this), 'debug', 'tuile : place de la commande ' . $command['logicalId'] . ' mise à jour');
+                }
             /*
             } else {
                 $cmd = surveillancev2Cmd::byEqLogicIdAndLogicalId($this->getId(), $command['logicalId']);

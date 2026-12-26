@@ -2,6 +2,9 @@
 
 Les dates et heures sont celles de la publication (heure de Paris).
 
+## 2026-12-26 22:20
+- Tuile : les durées d'inactivité sont placées sous les durées d'activité, et les boutons RAZ sont regroupés en bas. L'ordre est aussi appliqué aux équipements existants à leur prochain enregistrement.
+
 ## 2026-12-26 21:40
 - La répétition d'une alarme s'arrête dès que sa condition n'est plus vraie (alarme 2 jamais répétée).
 - Correction : une vérification n'est plus exécutée deux fois à chaque changement de valeur (verrou par équipement, déclenchement en double ignoré, listeners en double supprimés).
