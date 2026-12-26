@@ -142,7 +142,19 @@ La commande **Code Alarme** vaut la **somme** des codes actifs (ex. 68 = alarmes
 
 ## Répétition des alarmes
 
-Pour chaque alarme dont la case est cochée, tant que son code reste actif, le plugin relance **toutes les actions d'alarme concernées** (filtrées sur ce code, ou sans filtre) à chaque période de « Répétition des alarmes ». La répétition s'arrête quand l'équipement **redémarre** (remise à zéro) ou, pour l'alarme 64, quand la durée d'inactivité est remise à zéro automatiquement.
+Pour chaque alarme dont la case est cochée, tant que son code reste actif, le plugin relance **toutes les actions d'alarme concernées** (filtrées sur ce code, ou sans filtre) à chaque période de « Répétition des alarmes ». La répétition s'arrête dès que la **condition de l'alarme n'est plus vraie** :
+
+| Alarme | Répétée tant que… |
+|---|---|
+| 1 | l'équipement n'a toujours pas démarré |
+| 2 | jamais répétée (événement ponctuel à l'arrêt) |
+| 4 | l'équipement est en marche et le temps max est dépassé |
+| 8 | l'équipement est en marche pendant la fenêtre d'arrêt prévu |
+| 16 | l'équipement est arrêté pendant la fenêtre de marche prévue |
+| 32 | le compteur est supérieur ou égal au seuil |
+| 64 | l'équipement est arrêté et la durée d'inactivité max est dépassée |
+
+Le code reste affiché dans « Code Alarme » jusqu'à la remise à zéro (redémarrage de l'équipement, remise à zéro automatique de l'inactivité ou commandes RAZ), mais ses actions ne sont plus relancées. Le log indique alors `condition plus vraie, répétition arrêtée`.
 
 ## Remise à zéro périodique
 
@@ -227,9 +239,10 @@ Décocher l'option renvoie les messages vers le log général ; l'ancien fichier
 | `[ALARMES]` | Évaluation périodique des alarmes (fréquence de vérification), tests, répétitions. |
 | `[ACTION]` | Choix des actions à exécuter ou ignorées. |
 | `[CODE ALARME]` / `[FIN ALARME]` | Activation d'un code d'alarme / remise à zéro des alarmes. |
+| `[TEMPS]` | Durées calculées, avec leur nom et leur valeur en secondes : `[TEMPS] durée de fonctionnement en cours = 01:10:28 (4228 s)`, `temps d'activité total`, `durée d'inactivité`. |
 | `[LECTURE]` | Lecture des commandes internes (etat, alarme…) ; une valeur « non initialisée » est remise à sa valeur par défaut. |
 
-Chaque ligne commence par le nom de l'équipement, puis une rubrique entre crochets : [CRON] (passage de la minute), [VÉRIF] (lecture et analyse de la valeur), [ALARMES] (évaluation des alarmes), [CODE ALARME] et [FIN ALARME], [ACTION], [LECTURE], [RAZ]. Une ligne `────────` marque le début de chaque vérification.
+Chaque ligne commence par le nom de l'équipement, puis une rubrique entre crochets : [CRON] (passage de la minute), [VÉRIF] (lecture et analyse de la valeur), [ALARMES] (évaluation des alarmes), [CODE ALARME] et [FIN ALARME], [ACTION], [LECTURE], [TEMPS], [RAZ]. Une ligne `────────` marque le début de chaque vérification.
 
 Journal dédié : si la case est cochée pour un équipement, son fichier de log est automatiquement en niveau debug (les autres logs du plugin gardent le niveau réglé dans la configuration du plugin). Le bouton « Voir le log » n'apparaît que si la case est cochée et l'équipement enregistré.
 
@@ -258,9 +271,12 @@ L'alarme n'est déclenchée que si **toutes** les conditions sont à OUI. Il suf
 | `action … ignorée (sans filtre : exécutée seulement à la première alarme)` | Une autre alarme était déjà active. |
 | `action … ignorée (case « Activer » décochée)` | L'action est désactivée. |
 | `action exécutée : … options->{…}` | L'action a été lancée. |
+| `alarme 4 : condition plus vraie, répétition arrêtée` | La condition de l'alarme a disparu : ses actions ne sont plus répétées. |
 | `répétition de l'alarme 4 (période 15 min)` / `alarme 4 répétée dans 420 s` | Répétition effectuée / temps restant avant la prochaine. |
 | `[RAZ] périodique …` | Remise à zéro automatique (ou initialisation du décompte). |
 | `[ALARMES] code d'alarme 64 effacé` | Fin de l'alarme 64 après remise à zéro de l'inactivité. |
+| `déclenchement en double ignoré (valeur …)` | Jeedom a signalé deux fois le même changement de valeur : le second est ignoré. |
+| `listener en double supprimé, id = …` | Nettoyage d'un listener en trop pour cet équipement. |
 | `aucune commande surveillée renseignée, listener non créé` | Équipement enregistré sans commande surveillée : renseignez la commande. |
 
 ## Erreurs
