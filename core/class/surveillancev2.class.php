@@ -311,6 +311,47 @@ class surveillancev2 extends eqLogic
         }
     }
 
+    /*
+     * Remise à zéro MANUELLE d'une durée (commandes action, utilisables dans un scénario ou dans l'onglet Actions) :
+     *   'fonctionnement' : la marche en cours repart de 0 (durées comparées par les alarmes 2 et 4) ; efface les codes 2 et 4.
+     *                      Le temps d'activité TOTAL n'est pas modifié.
+     *   'inactivite'     : la durée d'inactivité repart de 0 (alarme 64) ; efface le code 64 et son cycle de répétition.
+     * Sans effet si l'équipement n'est pas dans l'état concerné (marche pour « fonctionnement », arrêt pour « inactivite »).
+     */
+    public static function ethRazDuree($eq, $type)
+    {
+        $now  = time();
+        $etat = $eq->ethGetValue('etat');
+        $nom  = self::ethLogName($eq);
+        if ($type == 'fonctionnement') {
+            if ($etat != 1) {
+                log::add($nom, 'debug', $eq->getName() . ' : RAZ durée de fonctionnement ignorée (équipement à l\'arrêt)');
+                return;
+            }
+            $depuis = $now - (int) self::ethNum($eq->getConfiguration('startedtime', 0));
+            /* le temps total reste inchangé : on reporte la période écoulée dans previoustpsfct */
+            $eq->setConfiguration('previoustpsfct', self::ethNum($eq->getConfiguration('previoustpsfct', 0)) + $depuis);
+            $eq->setConfiguration('startedtime', $now);
+            $eq->save();
+            $eq->checkAndUpdateCmd('tempsfct', 0);
+            $eq->checkAndUpdateCmd('tempsfct_hms', $eq->ethFormatTpsFct(0));
+            self::ethClearCode($eq, 2);
+            self::ethClearCode($eq, 4);
+            log::add($nom, 'debug', $eq->getName() . ' : RAZ durée de fonctionnement (marche en cours repartie de 0, alarmes 2 et 4 effacées)');
+        } else {
+            if ($etat != 0) {
+                log::add($nom, 'debug', $eq->getName() . ' : RAZ durée d\'inactivité ignorée (équipement en marche)');
+                return;
+            }
+            $eq->setConfiguration('stoppedtime', $now);
+            $eq->save();
+            $eq->checkAndUpdateCmd('tempsinactif', 0);
+            $eq->checkAndUpdateCmd('tempsinactif_hms', $eq->ethFormatTpsFct(0));
+            self::ethClearCode($eq, 64);
+            log::add($nom, 'debug', $eq->getName() . ' : RAZ durée d\'inactivité (repartie de 0, alarme 64 effacée)');
+        }
+    }
+
     /* Efface un seul code d'alarme (ex. 64 après remise à zéro de l'inactivité) */
     private static function ethClearCode($eq, $code)
     {
@@ -1225,6 +1266,12 @@ class surveillancev2Cmd extends cmd
             $surveillancev2->setConfiguration('previoustpsfct', 0);
             $surveillancev2->save();
             log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ Temps Fct Total');
+        }
+        if ($this->getLogicalId() == 'raztempsfct') {
+            surveillancev2::ethRazDuree($surveillancev2, 'fonctionnement');
+        }
+        if ($this->getLogicalId() == 'raztempsinactif') {
+            surveillancev2::ethRazDuree($surveillancev2, 'inactivite');
         }
         if ($this->getLogicalId() == 'razall') {
             $surveillancev2->checkAndUpdateCmd('tempsfcttotal', 0);

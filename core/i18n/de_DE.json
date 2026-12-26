@@ -90,6 +90,8 @@
         "RAZ Compteur": "Zähler zurücksetzen",
         "RAZ Tout": "Alles zurücksetzen",
         "Heure RAZ Temps Actif Total": "Heure RAZ Temps Actif Total",
-        "Heure RAZ Compteur": "Heure RAZ Compteur"
+        "Heure RAZ Compteur": "Heure RAZ Compteur",
+        "RAZ Durée Fonctionnement (alarmes 2 et 4)": "RAZ Durée Fonctionnement (alarmes 2 et 4)",
+        "RAZ Durée Inactivité (alarme 64)": "RAZ Durée Inactivité (alarme 64)"
     }
 }
