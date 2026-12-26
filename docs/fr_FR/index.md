@@ -17,6 +17,7 @@ Cette version est la reprise du plugin *Surveillance Equipement* (ethalsurveilla
 - des actions **filtrées par numéro d'alarme** ;
 - la **remise à zéro périodique** des temps d'activité et d'inactivité ;
 - des **logs détaillés** pour comprendre chaque décision du plugin.
+- la possibilité de remettre à zéro des durées des codes 2,4 et 64
 
 
 # Configuration
