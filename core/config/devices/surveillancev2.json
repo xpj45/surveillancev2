@@ -202,6 +202,26 @@
                 "mobile": "line"
             },
             "order": 16
+        },
+        {
+            "logicalId": "raztempsfct",
+            "name": "RAZ Durée Fonctionnement (alarmes 2 et 4)",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 17
+        },
+        {
+            "logicalId": "raztempsinactif",
+            "name": "RAZ Durée Inactivité (alarme 64)",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 18
         }
     ]
 }

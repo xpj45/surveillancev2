@@ -155,6 +155,17 @@ Si « Remise à zéro tous les » est supérieur à 0 et qu'au moins une case es
 
 Les commandes « RAZ Tps Actif Total », « RAZ Compteur » et « RAZ Tout » restent disponibles pour une remise à zéro manuelle.
 
+### Remise à zéro des durées par une action
+
+Deux commandes **action** permettent de remettre à zéro les durées comparées par les alarmes, depuis un scénario ou l'onglet Actions :
+
+| Commande | Effet |
+|---|---|
+| **RAZ Durée Fonctionnement (alarmes 2 et 4)** | Uniquement si l'équipement est **en marche** : la durée de fonctionnement en cours repart de 0 et les codes **2** et **4** sont effacés (ils peuvent se redéclencher). Le temps d'activité total n'est pas modifié. |
+| **RAZ Durée Inactivité (alarme 64)** | Uniquement si l'équipement est **arrêté** : la durée d'inactivité repart de 0 et le code **64** est effacé. |
+
+Si l'état ne correspond pas, la commande est ignorée (une ligne est écrite dans le log). Enregistrez l'équipement une fois pour que ces commandes soient créées.
+
 # Cas d'utilisation
 
 ## Surveiller la durée de fonctionnement de la télévision
