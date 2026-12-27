@@ -2,6 +2,10 @@
 
 Les dates et heures sont celles de la publication (heure de Paris).
 
+## 2026-12-27 13:30
+- Correction : à l'arrêt de l'équipement, la durée d'inactivité affichée pouvait être calculée depuis l'arrêt précédent (ex. 14 h au lieu de 0) pendant une minute. Le cron recharge maintenant l'équipement après la vérification.
+- Le cron des alarmes et les commandes (RAZ, compteur +/-) sont aussi protégés par le verrou par équipement : plus de modifications simultanées qui s'écrasent.
+
 ## 2026-12-26 22:20
 - Tuile : les durées d'inactivité sont placées sous les durées d'activité, et les boutons RAZ sont regroupés en bas. L'ordre est aussi appliqué aux équipements existants à leur prochain enregistrement.
 

@@ -56,7 +56,19 @@ class surveillancev2 extends eqLogic
 
             /* temps de fonctionnement / d'inactivité et alarmes périodiques (selon la fréquence de vérification) */
             try {
-                self::ethCheckAlarmes($eq);
+                /* verrou + rechargement : checkequipement() travaille sur sa propre copie de l'équipement et
+                   enregistre l'heure d'arrêt, l'heure de démarrage et le cumul ; la copie du cron serait périmée
+                   (ex. durée d'inactivité calculée depuis l'arrêt précédent) et pourrait réenregistrer ces valeurs. */
+                self::ethVerrou($eq->getId(), true);
+                try {
+                    $eqFrais = surveillancev2::byId($eq->getId());
+                    if (is_object($eqFrais)) {
+                        $eq = $eqFrais;
+                    }
+                    self::ethCheckAlarmes($eq);
+                } finally {
+                    self::ethVerrou($eq->getId(), false);
+                }
             } catch (\Throwable $e) {
                 log::add(self::ethLogName($eq), 'error', $eq->getName() . ' : ethCheckAlarmes : ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
             }
@@ -586,6 +598,43 @@ class surveillancev2 extends eqLogic
      */
 
     /* public Ethal Surveillance plugin function */
+    /* Verrou par équipement (fichier temporaire) : un seul traitement à la fois modifie un équipement
+       (vérification, cron des alarmes, commandes RAZ). Ré-entrant dans un même processus : une action lancée
+       pendant une vérification et qui appelle une commande du plugin ne se bloque donc pas elle-même. */
+    public static function ethVerrouCmd($_id, $_prendre)
+    {
+        self::ethVerrou($_id, $_prendre);
+    }
+
+    private static function ethVerrou($_id, $_prendre)
+    {
+        static $tenus = array();
+        $_id = (int) $_id;
+        if ($_id <= 0) {
+            return;
+        }
+        if ($_prendre) {
+            if (isset($tenus[$_id])) {
+                $tenus[$_id]['n']++;
+                return;
+            }
+            $fh = @fopen(sys_get_temp_dir() . '/surveillancev2_verrou_' . $_id . '.lock', 'c');
+            if ($fh) {
+                flock($fh, LOCK_EX);
+            }
+            $tenus[$_id] = array('fh' => $fh, 'n' => 1);
+        } elseif (isset($tenus[$_id])) {
+            $tenus[$_id]['n']--;
+            if ($tenus[$_id]['n'] <= 0) {
+                if ($tenus[$_id]['fh']) {
+                    flock($tenus[$_id]['fh'], LOCK_UN);
+                    fclose($tenus[$_id]['fh']);
+                }
+                unset($tenus[$_id]);
+            }
+        }
+    }
+
     /* Point d'entrée (listener ou cron). Deux protections :
        - verrou par équipement : deux vérifications du même équipement ne tournent jamais en même temps
          (sinon elles se marchent dessus : compteur, heures, alarmes) ;
@@ -596,13 +645,7 @@ class surveillancev2 extends eqLogic
         $eq  = ($id > 0) ? surveillancev2::byId($id) : null;
         $nom = self::ethLogName($eq);
         $nomEq = is_object($eq) ? $eq->getName() : ('id ' . $id);
-        $fh = false;
-        if ($id > 0) {
-            $fh = @fopen(sys_get_temp_dir() . '/surveillancev2_verrou_' . $id . '.lock', 'c');
-            if ($fh) {
-                flock($fh, LOCK_EX);
-            }
-        }
+        self::ethVerrou($id, true);
         try {
             if ($id > 0 && !isset($_option['origine']) && isset($_option['value'])) {
                 $signature = (isset($_option['event_id']) ? $_option['event_id'] : '') . '|' . $_option['value'] . '|' . (isset($_option['datetime']) ? $_option['datetime'] : '');
@@ -616,10 +659,7 @@ class surveillancev2 extends eqLogic
             }
             self::ethCheckequipement($_option);
         } finally {
-            if ($fh) {
-                flock($fh, LOCK_UN);
-                fclose($fh);
-            }
+            self::ethVerrou($id, false);
         }
     }
 
@@ -1377,7 +1417,22 @@ class surveillancev2Cmd extends cmd
 
     public function execute($_options = [])
     {
-        $surveillancev2 = $this->getEqLogic();
+        $eqId = $this->getEqLogic_id();
+        surveillancev2::ethVerrouCmd($eqId, true);
+        try {
+            $this->ethExecuteInterne($_options);
+        } finally {
+            surveillancev2::ethVerrouCmd($eqId, false);
+        }
+    }
+
+    private function ethExecuteInterne($_options = [])
+    {
+        /* équipement rechargé sous verrou : pas de copie périmée */
+        $surveillancev2 = surveillancev2::byId($this->getEqLogic_id());
+        if (!is_object($surveillancev2)) {
+            $surveillancev2 = $this->getEqLogic();
+        }
 
         log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'commande action exécutée : ' . $this->getLogicalId());
 
