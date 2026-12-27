@@ -2,6 +2,10 @@
 
 Les dates et heures sont celles de la publication (heure de Paris).
 
+## 2026-12-27 22:00
+- Log : la ligne « changement d'état » n'est plus écrite à chaque vérification. Elle n'apparaît que lors d'un vrai changement (`changement d'état : démarrage` / `arrêt`) ; chaque vérification affiche seulement `état courant = … ; compteur = …`, et la ligne en double sur le délai avant arrêt est supprimée.
+- Log : la ligne de commande action est désormais `<équipement> : [ACTION] commande exécutée : <commande>`, comme les autres.
+
 ## 2026-12-27 19:30
 - Nouvelle commande action « RAZ Alarmes (code alarme) » : remet à 0 le code d'alarme, la commande Alarme et les répétitions, quel que soit l'état de l'équipement, sans lancer d'actions et sans toucher à la configuration.
 - Durée d'inactivité **cumulée** : elle n'est plus remise à 0 au démarrage ; la valeur est conservée (figée) pendant la marche et repart de cette valeur à l'arrêt suivant. Seule « RAZ Durée Inactivité » (ou la remise à zéro périodique) la remet à 0. L'alarme 64 compare donc le cumul au maximum. Les alarmes 2 et 4 et la durée de fonctionnement par marche sont inchangées.
