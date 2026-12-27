@@ -2,8 +2,21 @@
 
 Les dates et heures sont celles de la publication (heure de Paris).
 
+## 2026-12-27 19:30
+- Nouvelle commande action « RAZ Alarmes (code alarme) » : remet à 0 le code d'alarme, la commande Alarme et les répétitions, quel que soit l'état de l'équipement, sans lancer d'actions et sans toucher à la configuration.
+- Durée d'inactivité **cumulée** : elle n'est plus remise à 0 au démarrage ; la valeur est conservée (figée) pendant la marche et repart de cette valeur à l'arrêt suivant. Seule « RAZ Durée Inactivité » (ou la remise à zéro périodique) la remet à 0. L'alarme 64 compare donc le cumul au maximum. Les alarmes 2 et 4 et la durée de fonctionnement par marche sont inchangées.
+- Les commandes « RAZ Durée Fonctionnement » et « RAZ Durée Inactivité » agissent désormais quel que soit l'état de l'équipement (plus de « ignorée »).
+- Log des actions plus clair : `[ACTION] exécutée : <commande lisible> (état 0→1 : démarrage …) options->…` à la place de `type->etat/etat Sens->0/0` ; la ligne « action en préparation » est supprimée.
+- Documentation : sections « Erreurs » et « FAQ » supprimées ; ajout des durées cumulées et de « RAZ Alarmes ».
+
+## 2026-12-27 15:20
+- `info.json` aligné sur le modèle officiel Jeedom : version du plugin (2026.12.27), licence GPL-3.0, description par langue, liens documentation et changelog.
+
 ## 2026-12-27 14:10
-- verrou par équipement avec relecture des heures et cumuls : une action lente ne bloque plus le cron ni les autres vérifications. Attente maximale réduite à 5 s en dernier recours.
+- Le verrou par équipement est libéré pendant l'exécution des actions (qui peuvent être lentes) et repris ensuite, avec relecture des heures et cumuls : une action lente ne bloque plus le cron ni les autres vérifications. Attente maximale réduite à 5 s en dernier recours.
+
+## 2026-12-27 13:50
+- Correction : le verrou par équipement n'attend plus indéfiniment (8 s maximum), ce qui pouvait bloquer le cron et provoquer l'erreur « MySQL server has gone away ».
 
 ## 2026-12-27 13:30
 - Correction : à l'arrêt de l'équipement, la durée d'inactivité affichée pouvait être calculée depuis l'arrêt précédent (ex. 14 h au lieu de 0) pendant une minute. Le cron recharge maintenant l'équipement après la vérification.

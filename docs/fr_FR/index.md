@@ -58,7 +58,7 @@ Les onglets **Défaut, Lundi … Dimanche** contiennent les réglages des alarme
 |---|---|
 | Temps mini surveillance active (min) | **2** : l'équipement s'arrête avant ce temps de fonctionnement. Sert aussi à l'alarme **1** (pas démarré à l'heure prévue + temps mini). |
 | Temps max surveillance active (min) | **4** : le temps de fonctionnement dépasse ce temps. |
-| Durée d'inactivité max surveillance (min) | **64** : l'équipement est arrêté depuis plus longtemps que cette durée. |
+| Durée d'inactivité max surveillance (min) | **64** : l'équipement est arrêté et la **durée d'inactivité cumulée** dépasse cette durée (voir « Durées cumulées »). |
 | Heure prévue surveillance inactive (HHMM) | **8** : l'équipement n'est pas arrêté à l'heure prévue. |
 | Heure prévue équipement en Marche (HHMM) | **16** : l'équipement n'est pas démarré à l'heure prévue. |
 | Valeur compteur haut | **32** : le compteur de cycles atteint cette valeur. |
@@ -115,6 +115,7 @@ Règles pour les actions de type **Alarme** :
 ## Passage de l'état à « en marche »
 
 - La commande **Etat** passe à 1, les commandes **Actif à** et **Compteur** (+1) sont mises à jour et le chronomètre de fonctionnement démarre.
+- La **durée d'inactivité n'est pas remise à 0** : la période d'arrêt qui se termine est ajoutée au cumul, qui reste affiché (figé) pendant la marche. Seule la commande « RAZ Durée Inactivité » (ou la remise à zéro périodique) la remet à 0.
 - Si une alarme était active, elle est **remise à zéro** : commandes Alarme et Code Alarme à 0, actions « fin d'alarme » exécutées, décomptes de répétition effacés.
 - Le test de l'alarme 32 (compteur haut) est effectué.
 - Les actions de type Etat (sens normal) sont exécutées.
@@ -152,9 +153,9 @@ Pour chaque alarme dont la case est cochée, tant que son code reste actif, le p
 | 8 | l'équipement est en marche pendant la fenêtre d'arrêt prévu |
 | 16 | l'équipement est arrêté pendant la fenêtre de marche prévue |
 | 32 | le compteur est supérieur ou égal au seuil |
-| 64 | l'équipement est arrêté et la durée d'inactivité max est dépassée |
+| 64 | l'équipement est arrêté et la durée d'inactivité cumulée dépasse le max |
 
-Le code reste affiché dans « Code Alarme » jusqu'à la remise à zéro (redémarrage de l'équipement, remise à zéro automatique de l'inactivité ou commandes RAZ), mais ses actions ne sont plus relancées. Le log indique alors `condition plus vraie, répétition arrêtée`.
+Le code reste affiché dans « Code Alarme » jusqu'à la remise à zéro (redémarrage de l'équipement, remise à zéro automatique de l'inactivité ou commandes RAZ, dont « RAZ Alarmes »), mais ses actions ne sont plus relancées. Le log indique alors `condition plus vraie, répétition arrêtée`.
 
 ## Remise à zéro périodique
 
@@ -163,20 +164,26 @@ Si « Remise à zéro tous les » est supérieur à 0 et qu'au moins une case es
 - le **décompte démarre** à la première vérification suivant l'enregistrement ;
 - tous les N jours (périodes de 24 h, pas à minuit) :
   - **Temps d'activité** : le temps actif total repart de 0 (si l'équipement tourne, il repart de 0 et continue de croître) ; le temps de la marche en cours n'est pas modifié ;
-  - **Durée d'inactivité** : si l'équipement est arrêté, le compteur repart de 0 et le code d'alarme **64** est effacé.
+  - **Durée d'inactivité** : le cumul repart de 0, **quel que soit l'état de l'équipement** (à l'arrêt, le comptage repart de maintenant), et le code d'alarme **64** est effacé.
 
-Les commandes « RAZ Tps Actif Total », « RAZ Compteur » et « RAZ Tout » restent disponibles pour une remise à zéro manuelle.
+## Durées cumulées
 
-### Remise à zéro des durées par une action
+- **Durée d'inactivité** : elle **s'additionne** d'un arrêt à l'autre. À l'arrêt, elle augmente ; au redémarrage, la valeur est **conservée et figée** (elle n'est pas remise à 0) ; à l'arrêt suivant, elle repart de cette valeur. Elle ne revient à 0 que par la commande « RAZ Durée Inactivité » ou la remise à zéro périodique. Exemple : avec un max de 5 min, trois arrêts de 2 min déclenchent l'alarme **64** au troisième arrêt, sauf remise à zéro entre-temps.
+- **Temps d'activité total** : il s'additionne de la même façon (marche après marche) jusqu'à « RAZ Tps Actif Total » ou la remise à zéro périodique.
+- **Durée de fonctionnement en cours** (alarmes **2** et **4**) : elle reste calculée **par marche** et repart de 0 à chaque démarrage. Son fonctionnement n'a pas changé.
 
-Deux commandes **action** permettent de remettre à zéro les durées comparées par les alarmes, depuis un scénario ou l'onglet Actions :
+### Remise à zéro par une action
+
+Ces commandes **action** peuvent être lancées à la main, depuis un scénario ou depuis l'onglet Actions. **Elles agissent toujours, quel que soit l'état de l'équipement** (en marche ou arrêté) :
 
 | Commande | Effet |
 |---|---|
-| **RAZ Durée Fonctionnement (alarmes 2 et 4)** | Uniquement si l'équipement est **en marche** : la durée de fonctionnement en cours repart de 0 et les codes **2** et **4** sont effacés (ils peuvent se redéclencher). Le temps d'activité total n'est pas modifié. |
-| **RAZ Durée Inactivité (alarme 64)** | Uniquement si l'équipement est **arrêté** : la durée d'inactivité repart de 0 et le code **64** est effacé. |
+| **RAZ Durée Fonctionnement (alarmes 2 et 4)** | La durée de fonctionnement en cours est remise à 0 et les codes **2** et **4** sont effacés (ils peuvent se redéclencher). En marche, la marche en cours repart de 0 ; à l'arrêt, la valeur conservée de la dernière marche est effacée. Le temps d'activité total n'est pas modifié. |
+| **RAZ Durée Inactivité (alarme 64)** | La durée d'inactivité cumulée est remise à 0 et le code **64** est effacé. À l'arrêt, le comptage repart de maintenant ; en marche, la valeur reste à 0 jusqu'au prochain arrêt. |
+| **RAZ Alarmes (code alarme)** | Remet à 0 le **code d'alarme** (valeur de « Code Alarme » et mémorisation interne des codes actifs), la commande **Alarme** et les cycles de répétition. La configuration de l'équipement n'est pas modifiée et **aucune action n'est lancée** (pas d'actions de « fin d'alarme »). Si la condition d'une alarme est toujours vraie, elle se redéclenche à la prochaine vérification. |
+| **RAZ Tps Actif Total** / **RAZ Compteur** / **RAZ Tout** | Remises à zéro manuelles du temps d'activité total et du compteur. |
 
-Si l'état ne correspond pas, la commande est ignorée (une ligne est écrite dans le log). Enregistrez l'équipement une fois pour que ces commandes soient créées.
+Chaque remise à zéro écrit une ligne `[RAZ]` dans le log. Enregistrez l'équipement une fois pour que les nouvelles commandes soient créées.
 
 # Cas d'utilisation
 
@@ -270,41 +277,15 @@ L'alarme n'est déclenchée que si **toutes** les conditions sont à OUI. Il suf
 | `action … ignorée (réservée aux alarmes 64, alarme courante 4)` | Le filtre « Codes d'alarme » de l'action ne correspond pas. |
 | `action … ignorée (sans filtre : exécutée seulement à la première alarme)` | Une autre alarme était déjà active. |
 | `action … ignorée (case « Activer » décochée)` | L'action est désactivée. |
-| `action exécutée : … options->{…}` | L'action a été lancée. |
+| `[ACTION] exécutée : <commande> (état 0→1 : démarrage de l'équipement) options->{…}` | L'action a été lancée, avec la transition à l'origine : `état 0→1` démarrage, `état 1→0` arrêt, `alarme 0→1` déclenchement (avec le code), `alarme 1→0` fin d'alarme. La commande est affichée sous forme lisible avec son identifiant. |
 | `alarme 4 : condition plus vraie, répétition arrêtée` | La condition de l'alarme a disparu : ses actions ne sont plus répétées. |
 | `répétition de l'alarme 4 (période 15 min)` / `alarme 4 répétée dans 420 s` | Répétition effectuée / temps restant avant la prochaine. |
 | `[RAZ] périodique …` | Remise à zéro automatique (ou initialisation du décompte). |
+| `[RAZ] durée d'inactivité remise à 0 (…)` / `[RAZ] code d'alarme remis à 0 (…)` | Remise à zéro par commande action, avec l'état de l'équipement et l'ancien code d'alarme. |
 | `[ALARMES] code d'alarme 64 effacé` | Fin de l'alarme 64 après remise à zéro de l'inactivité. |
 | `déclenchement en double ignoré (valeur …)` | Jeedom a signalé deux fois le même changement de valeur : le second est ignoré. |
 | `listener en double supprimé, id = …` | Nettoyage d'un listener en trop pour cet équipement. |
 | `aucune commande surveillée renseignée, listener non créé` | Équipement enregistré sans commande surveillée : renseignez la commande. |
-
-## Erreurs
-
-Toute ligne `ERROR` indique le fichier et la ligne en cause (ex. `ethCheckAlarmes : … (surveillancev2.class.php:123)`). Envoyez-la avec quelques lignes DEBUG précédentes si vous demandez de l'aide.
-
-# FAQ
-
-**Je ne trouve pas mon équipement dans le sélecteur de commande.**
-Saisissez directement `#id#` de la commande dans le champ, ou rechargez la page avec Ctrl+F5 puis réessayez.
-
-**« Plugin introuvable : surveillancev2 » après l'envoi du zip.**
-L'ID logique saisi lors du chargement du zip doit être exactement `surveillancev2`.
-
-**Mon alarme ne se déclenche jamais.**
-Passez le log en debug et cherchez la ligne `TEST alarme N` : la condition à « non » indique la cause (réglage à 0, équipement dans le mauvais état, seuil non atteint…).
-
-**Mon alarme arrive en retard.**
-Elle est évaluée à la fréquence de vérification (5 min par défaut) : réduisez-la dans la colonne de droite si nécessaire.
-
-**Comment recevoir un rappel régulier tant que le problème dure ?**
-Cochez la case du numéro d'alarme dans la colonne « Répéter les alarmes » de l'onglet Défaut et réglez la période dans « Répétition des alarmes (min) ».
-
-**Comment n'être prévenu que pour certaines alarmes ?**
-Dans l'onglet Actions, renseignez le champ « Codes d'alarme » de l'action (ex. `4,64`).
-
-**Comment remettre les compteurs à zéro ?**
-Manuellement avec les commandes RAZ, ou automatiquement avec « Remise à zéro tous les (jours) ».
 
 # Changelog
 

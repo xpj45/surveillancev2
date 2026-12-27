@@ -232,6 +232,16 @@
                 "forceReturnLineBefore": "1"
             },
             "order": 18
+        },
+        {
+            "logicalId": "razalarmes",
+            "name": "RAZ Alarmes (code alarme)",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 19
         }
     ]
 }
