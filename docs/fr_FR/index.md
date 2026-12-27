@@ -242,7 +242,7 @@ Décocher l'option renvoie les messages vers le log général ; l'ancien fichier
 |---|---|
 | `cron` | Passage de la minute : quelle commande est surveillée et si `checkequipement` est appelé directement. |
 | `──────── Vérification démarrée (équipement id …, déclencheur : …)` | Le plugin se met au travail. `origine:"cron"` = déclenché par le passage de la minute (équipement analogique) ; sinon c'est le **listener** Jeedom qui l'a appelé suite à un changement de valeur de la commande surveillée. |
-| `[VÉRIF]` | Analyse de la valeur lue : état précédent, seuils, délai avant arrêt, changement d'état, compteur. |
+| `[VÉRIF]` | Analyse de la valeur lue : état courant et compteur, seuils, délai avant arrêt ; `changement d'état : démarrage` ou `arrêt` seulement quand l'état change réellement. |
 | `[ALARMES]` | Évaluation périodique des alarmes (fréquence de vérification), tests, répétitions. |
 | `[ACTION]` | Choix des actions à exécuter ou ignorées. |
 | `[CODE ALARME]` / `[FIN ALARME]` | Activation d'un code d'alarme / remise à zéro des alarmes. |

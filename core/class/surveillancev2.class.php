@@ -905,13 +905,11 @@ class surveillancev2 extends eqLogic
                         if ($firstAlarm) {
                             log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] valeur du compteur haut : ' . $surveillancev2->getCmd(null, 'count')->execCmd());
                         }
-                        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
+                        log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état : démarrage, nouvel état = ' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
                     }
                     self::doAction('ethalEqAction', 'etat', 0, $surveillancev2);
                 }
 
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] value memoCurrentTimeStatus->' . $memoCurrentTimeStatus . ' value minPuissanceDelaiReach->' . $minPuissanceDelaiReach . ' value memoCurrentTime+minPuissanceDelai->' . ($memoCurrentTime + ($minPuissanceDelai * 60)));
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
 
                 /* gestion du delai sur la puissance mini */
                 if ($cmdValue <= $minPuissance && $etat == 1 && $equipementType == 'numeric' && $pGeneral != '1' && $memoCurrentTimeStatus == 0) {
@@ -938,7 +936,7 @@ class surveillancev2 extends eqLogic
                 }
 
                 log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] value memoCurrentTimeStatus->' . $memoCurrentTimeStatus . ' value minPuissanceDelaiReach->' . $minPuissanceDelaiReach . ' value memoCurrentTime+minPuissanceDelai->' . ($memoCurrentTime + ($minPuissanceDelai * 60)));
-                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat . ' compteur->' . $surveillancev2->getCmd(null, 'count')->execCmd());
+                log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] état courant = ' . $etat . ' ; compteur = ' . $surveillancev2->getCmd(null, 'count')->execCmd());
 
 
                 $stopDirect = ($cmdValue <= $minPuissance && ($equipementType == 'binary' || $pGeneral == '1') && $etat == 1);
@@ -1003,7 +1001,7 @@ class surveillancev2 extends eqLogic
                     log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] heure de démarrage = ' . $surveillancev2->getConfiguration('startedtime') . ' ; heure d\'arrêt = ' . $currentTime);
                     log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] temps mini (s) = ' . ($configTempsMini * 60) . ' ; temps de fonctionnement (s) = ' . $currentTempsFct);
                     log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] temps max (s) = ' . ($configTempsMax * 60) . ' ; temps de fonctionnement (s) = ' . $currentTempsFct);
-                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état, nouvel état = ' . $etat);
+                    log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [VÉRIF] changement d\'état : arrêt, nouvel état = ' . $etat);
                 }
             }
 
@@ -1546,7 +1544,7 @@ class surveillancev2Cmd extends cmd
             $surveillancev2 = $this->getEqLogic();
         }
 
-        log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'commande action exécutée : ' . $this->getLogicalId());
+        log::add(surveillancev2::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ACTION] commande exécutée : ' . $this->getLogicalId());
 
         if ($this->getLogicalId() == 'setcountplus') {
             $compteur = surveillancev2::ethNum($surveillancev2->getCmd(null, 'count')->execCmd());
