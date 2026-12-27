@@ -56,7 +56,22 @@ class surveillancev2 extends eqLogic
 
             /* temps de fonctionnement / d'inactivité et alarmes périodiques (selon la fréquence de vérification) */
             try {
-                self::ethCheckAlarmes($eq);
+                /* verrou + rechargement : checkequipement() travaille sur sa propre copie de l'équipement et
+                   enregistre l'heure d'arrêt, l'heure de démarrage et le cumul ; la copie du cron serait périmée
+                   (ex. durée d'inactivité calculée depuis l'arrêt précédent) et pourrait réenregistrer ces valeurs. */
+                if (self::ethVerrou($eq->getId(), true)) {
+                    try {
+                        $eqFrais = surveillancev2::byId($eq->getId());
+                        if (is_object($eqFrais)) {
+                            $eq = $eqFrais;
+                        }
+                        self::ethCheckAlarmes($eq);
+                    } finally {
+                        self::ethVerrou($eq->getId(), false);
+                    }
+                } else {
+                    log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : [ALARMES] équipement occupé par un autre traitement (plus de 5 s), contrôle repoussé à la minute suivante');
+                }
             } catch (\Throwable $e) {
                 log::add(self::ethLogName($eq), 'error', $eq->getName() . ' : ethCheckAlarmes : ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')');
             }
@@ -586,6 +601,77 @@ class surveillancev2 extends eqLogic
      */
 
     /* public Ethal Surveillance plugin function */
+    /* Verrou par équipement (fichier temporaire) : un seul traitement à la fois lit puis réenregistre un équipement
+       (vérification, cron des alarmes, commandes RAZ). Il est tenu le moins longtemps possible : il est LIBÉRÉ pendant
+       l'exécution des actions (voir doAction), qui peuvent être lentes. Ré-entrant dans un même processus.
+       Modes : true = prendre, false = libérer, 'suspendre' = tout libérer (retourne le nombre de prises),
+               'reprendre' = reprendre $_n fois. Attente maximale 5 s ; false si le verrou reste indisponible. */
+    private static function ethVerrou($_id, $_mode, $_n = 1)
+    {
+        static $tenus = array();
+        $_id = (int) $_id;
+        if ($_id <= 0) {
+            return false;
+        }
+        if ($_mode === 'suspendre') {
+            if (!isset($tenus[$_id])) {
+                return 0;
+            }
+            $n = $tenus[$_id]['n'];
+            flock($tenus[$_id]['fh'], LOCK_UN);
+            fclose($tenus[$_id]['fh']);
+            unset($tenus[$_id]);
+            return $n;
+        }
+        if ($_mode === true || $_mode === 'reprendre') {
+            if (isset($tenus[$_id])) {
+                $tenus[$_id]['n'] += ($_mode === 'reprendre') ? $_n : 1;
+                return true;
+            }
+            $fh = @fopen(sys_get_temp_dir() . '/surveillancev2_verrou_' . $_id . '.lock', 'c');
+            if (!$fh) {
+                return false;
+            }
+            $fin = microtime(true) + 5;
+            while (!flock($fh, LOCK_EX | LOCK_NB)) {
+                if (microtime(true) > $fin) {
+                    fclose($fh);
+                    return false;
+                }
+                usleep(50000);
+            }
+            $tenus[$_id] = array('fh' => $fh, 'n' => ($_mode === 'reprendre') ? $_n : 1);
+            return true;
+        }
+        if (isset($tenus[$_id])) {
+            $tenus[$_id]['n']--;
+            if ($tenus[$_id]['n'] <= 0) {
+                flock($tenus[$_id]['fh'], LOCK_UN);
+                fclose($tenus[$_id]['fh']);
+                unset($tenus[$_id]);
+            }
+        }
+        return true;
+    }
+
+    /* Après une action (exécutée verrou libéré), d'autres traitements ont pu modifier l'équipement :
+       on relit les valeurs de fonctionnement avant de continuer, pour ne pas les écraser avec une copie périmée. */
+    private static function ethRechargerEtat($_eq)
+    {
+        $frais = surveillancev2::byId($_eq->getId());
+        if (!is_object($frais)) {
+            return;
+        }
+        foreach (array('startedtime', 'stoppedtime', 'previoustpsfct', 'memocurrenttime', 'memocurrenttimestatus', 'memopuissance', 'lastrazperiodique') as $k) {
+            $_eq->setConfiguration($k, $frais->getConfiguration($k, ''));
+        }
+    }
+
+    public static function ethVerrouCmd($_id, $_prendre)
+    {
+        return self::ethVerrou($_id, $_prendre);
+    }
+
     /* Point d'entrée (listener ou cron). Deux protections :
        - verrou par équipement : deux vérifications du même équipement ne tournent jamais en même temps
          (sinon elles se marchent dessus : compteur, heures, alarmes) ;
@@ -596,12 +682,10 @@ class surveillancev2 extends eqLogic
         $eq  = ($id > 0) ? surveillancev2::byId($id) : null;
         $nom = self::ethLogName($eq);
         $nomEq = is_object($eq) ? $eq->getName() : ('id ' . $id);
-        $fh = false;
-        if ($id > 0) {
-            $fh = @fopen(sys_get_temp_dir() . '/surveillancev2_verrou_' . $id . '.lock', 'c');
-            if ($fh) {
-                flock($fh, LOCK_EX);
-            }
+        $verrou = self::ethVerrou($id, true);
+        if ($id > 0 && !$verrou) {
+            log::add($nom, 'debug', $nomEq . ' : [VÉRIF] équipement occupé par un autre traitement (plus de 5 s), vérification abandonnée');
+            return;
         }
         try {
             if ($id > 0 && !isset($_option['origine']) && isset($_option['value'])) {
@@ -616,10 +700,7 @@ class surveillancev2 extends eqLogic
             }
             self::ethCheckequipement($_option);
         } finally {
-            if ($fh) {
-                flock($fh, LOCK_UN);
-                fclose($fh);
-            }
+            self::ethVerrou($id, false);
         }
     }
 
@@ -1109,6 +1190,20 @@ class surveillancev2 extends eqLogic
 
     private static function doAction($_action, $_type, $_sens, $_eq, $_code = null, $_activeCodes = [], $_first = true)
     {
+        $id = (int) $_eq->getId();
+        $n  = self::ethVerrou($id, 'suspendre');
+        try {
+            return self::doActionInterne($_action, $_type, $_sens, $_eq, $_code, $_activeCodes, $_first);
+        } finally {
+            if ($n > 0) {
+                self::ethVerrou($id, 'reprendre', $n);
+                self::ethRechargerEtat($_eq);
+            }
+        }
+    }
+
+    private static function doActionInterne($_action, $_type, $_sens, $_eq, $_code = null, $_activeCodes = [], $_first = true)
+    {
 
         $actions = $_eq->getConfiguration($_action, []);
         if (!is_array($actions)) {
@@ -1377,7 +1472,22 @@ class surveillancev2Cmd extends cmd
 
     public function execute($_options = [])
     {
-        $surveillancev2 = $this->getEqLogic();
+        $eqId = $this->getEqLogic_id();
+        surveillancev2::ethVerrouCmd($eqId, true);
+        try {
+            $this->ethExecuteInterne($_options);
+        } finally {
+            surveillancev2::ethVerrouCmd($eqId, false);
+        }
+    }
+
+    private function ethExecuteInterne($_options = [])
+    {
+        /* équipement rechargé sous verrou : pas de copie périmée */
+        $surveillancev2 = surveillancev2::byId($this->getEqLogic_id());
+        if (!is_object($surveillancev2)) {
+            $surveillancev2 = $this->getEqLogic();
+        }
 
         log::add(surveillancev2::ethLogName($surveillancev2), 'debug', 'commande action exécutée : ' . $this->getLogicalId());
 
