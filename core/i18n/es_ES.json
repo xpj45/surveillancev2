@@ -92,6 +92,7 @@
         "Heure RAZ Temps Actif Total": "Tiempo Rearme Tiempo Activo Tiempo Total",
         "Heure RAZ Compteur": "Contador de tiempo de reposición",
         "RAZ Durée Fonctionnement (alarmes 2 et 4)": "RAZ Durée Fonctionnement (alarmes 2 et 4)",
-        "RAZ Durée Inactivité (alarme 64)": "RAZ Durée Inactivité (alarme 64)"
+        "RAZ Durée Inactivité (alarme 64)": "RAZ Durée Inactivité (alarme 64)",
+        "RAZ Alarmes (code alarme)": "RAZ Alarmes (code alarme)"
     }
 }

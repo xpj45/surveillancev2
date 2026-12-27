@@ -116,12 +116,7 @@ class surveillancev2 extends eqLogic
             log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [RAZ] périodique du temps d\'activité total');
         }
         if ($razInact == 1) {
-            if ($etat == 0) {
-                $surveillancev2->setConfiguration('stoppedtime', $currentTime);
-                self::ethClearCode($surveillancev2, 64);
-            }
-            $surveillancev2->checkAndUpdateCmd('tempsinactif', 0);
-            $surveillancev2->checkAndUpdateCmd('tempsinactif_hms', $surveillancev2->ethFormatTpsFct(0, 'durée d\'inactivité (remise à 0)'));
+            self::ethRazInactivite($surveillancev2, $currentTime);
             log::add(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [RAZ] périodique de la durée d\'inactivité');
         }
         $surveillancev2->setConfiguration('lastrazperiodique', $currentTime);
@@ -156,7 +151,8 @@ class surveillancev2 extends eqLogic
             $surveillancev2->setConfiguration('stoppedtime', $stopRef);
             self::ethSaveInterne($surveillancev2);
         }
-        $dureeInactif = ($etat == 0 && $stopRef > 0) ? max(0, $currentTime - $stopRef) : 0;
+        /* cumul conservé + période d'arrêt en cours ; à l'arrêt seul le cumul reste affiché (figé) */
+        $dureeInactif = self::ethNum($surveillancev2->getConfiguration('previousinactif', 0)) + (($etat == 0 && $stopRef > 0) ? max(0, $currentTime - $stopRef) : 0);
         $surveillancev2->checkAndUpdateCmd('tempsinactif', $dureeInactif);
         $surveillancev2->checkAndUpdateCmd('tempsinactif_hms', $surveillancev2->ethFormatTpsFct($dureeInactif, 'durée d\'inactivité'));
 
@@ -367,32 +363,65 @@ class surveillancev2 extends eqLogic
         $etat = $eq->ethGetValue('etat');
         $nom  = self::ethLogName($eq);
         if ($type == 'fonctionnement') {
-            if ($etat != 1) {
-                log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée de fonctionnement ignorée (équipement à l\'arrêt)');
-                return;
+            if ($etat == 1) {
+                $depuis = $now - (int) self::ethNum($eq->getConfiguration('startedtime', 0));
+                /* le temps total reste inchangé : on reporte la période écoulée dans previoustpsfct */
+                $eq->setConfiguration('previoustpsfct', self::ethNum($eq->getConfiguration('previoustpsfct', 0)) + $depuis);
+                $eq->setConfiguration('startedtime', $now);
+                self::ethSaveInterne($eq);
             }
-            $depuis = $now - (int) self::ethNum($eq->getConfiguration('startedtime', 0));
-            /* le temps total reste inchangé : on reporte la période écoulée dans previoustpsfct */
-            $eq->setConfiguration('previoustpsfct', self::ethNum($eq->getConfiguration('previoustpsfct', 0)) + $depuis);
-            $eq->setConfiguration('startedtime', $now);
-            self::ethSaveInterne($eq);
+            /* à l'arrêt : seule la valeur conservée de la dernière marche est remise à 0 */
             $eq->checkAndUpdateCmd('tempsfct', 0);
             $eq->checkAndUpdateCmd('tempsfct_hms', $eq->ethFormatTpsFct(0, 'durée de fonctionnement en cours (remise à 0)'));
             self::ethClearCode($eq, 2);
             self::ethClearCode($eq, 4);
-            log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée de fonctionnement (marche en cours repartie de 0, alarmes 2 et 4 effacées)');
+            log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée de fonctionnement remise à 0 (équipement ' . ($etat == 1 ? 'en marche : la marche en cours repart de 0' : 'à l\'arrêt : valeur conservée effacée') . ', alarmes 2 et 4 effacées)');
         } else {
-            if ($etat != 0) {
-                log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée d\'inactivité ignorée (équipement en marche)');
-                return;
-            }
-            $eq->setConfiguration('stoppedtime', $now);
-            self::ethSaveInterne($eq);
-            $eq->checkAndUpdateCmd('tempsinactif', 0);
-            $eq->checkAndUpdateCmd('tempsinactif_hms', $eq->ethFormatTpsFct(0, 'durée d\'inactivité (remise à 0)'));
-            self::ethClearCode($eq, 64);
-            log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée d\'inactivité (repartie de 0, alarme 64 effacée)');
+            self::ethRazInactivite($eq, $now);
+            log::add($nom, 'debug', $eq->getName() . ' : [RAZ] durée d\'inactivité remise à 0 (équipement ' . ($etat == 1 ? 'en marche' : 'à l\'arrêt : le comptage repart de maintenant') . ', alarme 64 effacée)');
         }
+    }
+
+    /*
+     * Remise à 0 de la durée d'inactivité cumulée, quel que soit l'état de l'équipement :
+     * - cumul conservé (previousinactif) remis à 0 ;
+     * - à l'arrêt, le comptage de la période en cours repart de maintenant ;
+     * - le code d'alarme 64 est effacé.
+     */
+    private static function ethRazInactivite($eq, $now)
+    {
+        $etat = $eq->ethGetValue('etat');
+        $eq->setConfiguration('previousinactif', 0);
+        if ($etat == 0) {
+            $eq->setConfiguration('stoppedtime', $now);
+        }
+        self::ethSaveInterne($eq);
+        $eq->checkAndUpdateCmd('tempsinactif', 0);
+        $eq->checkAndUpdateCmd('tempsinactif_hms', $eq->ethFormatTpsFct(0, 'durée d\'inactivité (remise à 0)'));
+        self::ethClearCode($eq, 64);
+    }
+
+    /*
+     * Commande « RAZ Alarmes » : remet à 0 le code d'alarme, quel que soit l'état de l'équipement.
+     * Seuls l'état des alarmes est modifié (code_alarme, mémos internes des codes actifs, commande alarme,
+     * cycles de répétition). La configuration de l'équipement n'est pas touchée et aucune action n'est lancée.
+     */
+    public static function ethRazAlarmes($eq)
+    {
+        $cmd = $eq->getCmd(null, 'code_alarme');
+        $ancien = is_object($cmd) ? (int) self::ethNum($cmd->execCmd()) : 0;
+        $eq->checkAndUpdateCmd('code_alarme', 0);
+        $eq->checkAndUpdateCmd('alarme', 0);
+        if (is_object($cmd)) {
+            foreach ([1, 2, 4, 8, 16, 32, 64] as $c) {
+                $cmd->setConfiguration('ethalarmecode' . $c, 0);
+            }
+            $cmd->save();
+        }
+        foreach ([1, 2, 4, 8, 16, 32, 64] as $c) {
+            cache::set('surveillancev2::lastrepeat::' . $eq->getId() . '::' . $c, 0);
+        }
+        log::add(self::ethLogName($eq), 'debug', $eq->getName() . ' : [RAZ] code d\'alarme remis à 0 (ancien code = ' . $ancien . ', aucune action lancée)');
     }
 
     /* Efface un seul code d'alarme (ex. 64 après remise à zéro de l'inactivité) */
@@ -662,7 +691,7 @@ class surveillancev2 extends eqLogic
         if (!is_object($frais)) {
             return;
         }
-        foreach (array('startedtime', 'stoppedtime', 'previoustpsfct', 'memocurrenttime', 'memocurrenttimestatus', 'memopuissance', 'lastrazperiodique') as $k) {
+        foreach (array('startedtime', 'stoppedtime', 'previoustpsfct', 'previousinactif', 'memocurrenttime', 'memocurrenttimestatus', 'memopuissance', 'lastrazperiodique') as $k) {
             $_eq->setConfiguration($k, $frais->getConfiguration($k, ''));
         }
     }
@@ -850,7 +879,14 @@ class surveillancev2 extends eqLogic
 
                     $surveillancev2->setConfiguration('startedtime', $currentTime);
                     $surveillancev2->setConfiguration('memopuissance', $cmdValue);
+                    /* l'inactivité n'est pas remise à 0 : la période d'arrêt qui se termine est ajoutée au cumul conservé */
+                    $stopRefDem = self::ethNum($surveillancev2->getConfiguration('stoppedtime', 0));
+                    $cumulInact = self::ethNum($surveillancev2->getConfiguration('previousinactif', 0)) + ($stopRefDem > 0 ? max(0, $currentTime - $stopRefDem) : 0);
+                    $surveillancev2->setConfiguration('previousinactif', $cumulInact);
+                    $surveillancev2->setConfiguration('stoppedtime', 0);
                     self::ethSaveInterne($surveillancev2);
+                    $surveillancev2->checkAndUpdateCmd('tempsinactif', $cumulInact);
+                    $surveillancev2->checkAndUpdateCmd('tempsinactif_hms', $surveillancev2->ethFormatTpsFct($cumulInact, 'durée d\'inactivité conservée (équipement démarré)'));
 
                     //$alCode32 n'est pas utilsé, à supprimer ?
                     $alCode32 = $surveillancev2->getCmd(null, 'code_alarme')->getConfiguration('ethalarmecode32');
@@ -1202,6 +1238,28 @@ class surveillancev2 extends eqLogic
         }
     }
 
+    /* Nom lisible d'une commande d'action (ex. #12718# -> [Chauffage][RAZ Durée Inactivité]) */
+    private static function ethNomAction($_cmd)
+    {
+        try {
+            $nom = cmd::cmdToHumanReadable($_cmd);
+            if (is_string($nom) && $nom !== '' && $nom !== $_cmd) {
+                return $nom . ' (' . $_cmd . ')';
+            }
+        } catch (\Throwable $e) {
+        }
+        return $_cmd;
+    }
+
+    /* Transition à l'origine d'une action : état de départ -> état d'arrivée (0 = arrêt / pas d'alarme, 1 = marche / alarme) */
+    private static function ethLibelleTransition($_type, $_sens, $_code = null)
+    {
+        if ($_type == 'etat') {
+            return $_sens == 0 ? 'état 0→1 : démarrage de l\'équipement' : 'état 1→0 : arrêt de l\'équipement';
+        }
+        return $_sens == 0 ? 'alarme 0→1 : déclenchement' . ($_code ? ' du code ' . $_code : '') : 'alarme 1→0 : fin d\'alarme';
+    }
+
     private static function doActionInterne($_action, $_type, $_sens, $_eq, $_code = null, $_activeCodes = [], $_first = true)
     {
 
@@ -1244,9 +1302,8 @@ class surveillancev2 extends eqLogic
                     if (isset($action['options'])) {
                         $options = $action['options'];
                     }
-                    log::add(self::ethLogName($_eq), 'debug', 'action en préparation : ' . $action['cmd'] . ' type->' . $action['actionType'] . '/' . $_type . ' Sens->' . $action['actionSens'] . '/' . $_sens);
                     if (isset($options['enable']) && $options['enable'] == '1') {
-                        log::add(self::ethLogName($_eq), 'debug', 'action exécutée : ' . $action['cmd'] . ' type->' . $action['actionType'] . '/' . $_type . ' Sens->' . $action['actionSens'] . '/' . $_sens . ' options->' . json_encode($options));
+                        log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] exécutée : ' . self::ethNomAction($action['cmd']) . ' (' . self::ethLibelleTransition($_type, $_sens, $_code) . ') options->' . json_encode($options));
                         scenarioExpression::createAndExec('action', $action['cmd'], $options);
                     } else {
                         log::add(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ACTION] action ' . $action['cmd'] . ' ignorée (case « Activer » décochée)');
@@ -1517,6 +1574,9 @@ class surveillancev2Cmd extends cmd
         }
         if ($this->getLogicalId() == 'raztempsinactif') {
             surveillancev2::ethRazDuree($surveillancev2, 'inactivite');
+        }
+        if ($this->getLogicalId() == 'razalarmes') {
+            surveillancev2::ethRazAlarmes($surveillancev2);
         }
         if ($this->getLogicalId() == 'razall') {
             $surveillancev2->checkAndUpdateCmd('tempsfcttotal', 0);
