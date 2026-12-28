@@ -5,6 +5,7 @@ Dates and times are those of publication (Paris time).
 ## 2026-12-28 12:30
 - Logs translated: in **English** when the Jeedom system language is English, in French otherwise (dictionary `core/config/logs_en_US.json`). The headings in square brackets are translated into English (see the documentation).
 - Documentation in English (`docs/en_US`).
+- Interface translated into English (`core/i18n/en_US.json` completed: equipment and panel screens, Actions tab, error messages). Command names are translated when an equipment is created; existing equipments keep their names.
 
 ## 2026-12-27 22:00
 - Log: the "state change" line is no longer written at each check. It only appears on a real change (`state change: start` / `stop`); each check only shows `current state = … ; counter = …`, and the duplicate line about the delay before stop is removed.

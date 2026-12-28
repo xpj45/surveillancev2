@@ -1389,6 +1389,10 @@ class surveillancev2 extends eqLogic
             if ($cmd === null || !is_object($cmd)) {
                 $cmd = new surveillancev2Cmd();
                 $cmd->setEqLogic_id($this->getId());
+                /* nom de la commande traduit selon la langue du système (core/i18n/<langue>.json) */
+                if (isset($command['name'])) {
+                    $command['name'] = __($command['name'], __FILE__);
+                }
                 utils::a2o($cmd, $command);
                 $cmd->save();
                 surveillancev2::ethLog(self::ethLogName($this), 'debug', 'création de la commande : ' . $command['logicalId']);
