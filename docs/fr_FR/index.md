@@ -215,6 +215,23 @@ Le plugin écrit dans le log **surveillancev2** (**Analyse → Logs → surveill
 
 ![logs](../images/logs.png)
 
+## Langue des logs
+
+Les messages du log suivent la **langue du système Jeedom** (Réglages → Système → Configuration → Interface) : en **anglais** si la langue du système est l'anglais (en_US), en **français** pour toute autre langue. La traduction se trouve dans `core/config/logs_en_US.json`.
+
+Correspondance des rubriques entre crochets :
+
+| Français | Anglais |
+|---|---|
+| `[VÉRIF]` | `[CHECK]` |
+| `[ALARMES]` | `[ALARMS]` |
+| `[CODE ALARME]` | `[ALARM CODE]` |
+| `[FIN ALARME]` | `[ALARM END]` |
+| `[TEMPS]` | `[TIME]` |
+| `[LECTURE]` | `[READ]` |
+| `[RAZ]` | `[RESET]` |
+| `[CRON]`, `[ACTION]` | inchangées |
+
 ## Un journal par équipement (option « Journal dédié »)
 
 Par défaut, tous les équipements écrivent dans le log général `surveillancev2`, et chaque ligne commence par le nom de l'équipement (la zone de recherche de la page des logs permet de filtrer).
@@ -248,6 +265,7 @@ Décocher l'option renvoie les messages vers le log général ; l'ancien fichier
 | `[CODE ALARME]` / `[FIN ALARME]` | Activation d'un code d'alarme / remise à zéro des alarmes. |
 | `[TEMPS]` | Durées calculées, avec leur nom et leur valeur en secondes : `[TEMPS] durée de fonctionnement en cours = 01:10:28 (4228 s)`, `temps d'activité total`, `durée d'inactivité`. |
 | `[LECTURE]` | Lecture des commandes internes (etat, alarme…) ; une valeur « non initialisée » est remise à sa valeur par défaut. |
+| `[RAZ]` | Remises à zéro (périodiques ou par commande). |
 
 Chaque ligne commence par le nom de l'équipement, puis une rubrique entre crochets : [CRON] (passage de la minute), [VÉRIF] (lecture et analyse de la valeur), [ALARMES] (évaluation des alarmes), [CODE ALARME] et [FIN ALARME], [ACTION], [LECTURE], [TEMPS], [RAZ]. Une ligne `────────` marque le début de chaque vérification.
 

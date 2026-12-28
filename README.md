@@ -7,6 +7,8 @@ Plugin de surveillance d'un équipement (commande logique ou analogique) : temps
 Documentation complète : [docs/fr_FR/index.md](docs/fr_FR/index.md)
 Historique des versions : [docs/fr_FR/changelog.md](docs/fr_FR/changelog.md)
 
+English documentation: [docs/en_US/index.md](docs/en_US/index.md) — changelog: [docs/en_US/changelog.md](docs/en_US/changelog.md)
+
 <img src="docs/images/equipement-analogique.png"/>
 <img src="docs/images/actions.png"/>
 

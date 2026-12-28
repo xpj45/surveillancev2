@@ -2,6 +2,10 @@
 
 Les dates et heures sont celles de la publication (heure de Paris).
 
+## 2026-12-28 12:30
+- Logs traduits : en **anglais** si la langue du système Jeedom est l'anglais, en français sinon (dictionnaire `core/config/logs_en_US.json`). Les rubriques entre crochets sont traduites en anglais (voir la documentation).
+- Documentation en anglais (`docs/en_US`).
+
 ## 2026-12-27 22:00
 - Log : la ligne « changement d'état » n'est plus écrite à chaque vérification. Elle n'apparaît que lors d'un vrai changement (`changement d'état : démarrage` / `arrêt`) ; chaque vérification affiche seulement `état courant = … ; compteur = …`, et la ligne en double sur le délai avant arrêt est supprimée.
 - Log : la ligne de commande action est désormais `<équipement> : [ACTION] commande exécutée : <commande>`, comme les autres.
