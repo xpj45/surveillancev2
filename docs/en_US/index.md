@@ -9,7 +9,7 @@ The plugin monitors a piece of household equipment (TV, water heater, washing ma
 
 It computes the **activity time**, the **inactivity duration** and the **number of cycles**, raises **alarms** (7 types, identified by a code) and runs **actions** (switch on a lamp, send a notification…) according to the state or the alarm.
 
-This version continues the *Surveillance Equipement* plugin (ethalsurveillance) for **Jeedom 4.4 and later (PHP 8)**.
+This version continues the *Surveillance Equipement* plugin (ethalsurveillance) initially developped by NextDom project but no longer supported.
 
 # Configuration
 
