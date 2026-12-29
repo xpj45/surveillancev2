@@ -2,30 +2,25 @@
 
 Dates and times are those of publication (Paris time).
 
+## 2026-12-29 10:45
+- Documentation simplified (French and English): shorter, same essential information.
+
 ## 2026-12-28 12:30
-- Logs translated: in **English** when the Jeedom system language is English, in French otherwise (dictionary `core/config/logs_en_US.json`). The headings in square brackets are translated into English (see the documentation).
+- Logs translated: in **English** when the Jeedom system language is English, in French otherwise (dictionary `core/config/logs_en_US.json`).
 - Documentation in English (`docs/en_US`).
-- Interface translated into English (`core/i18n/en_US.json` completed: equipment and panel screens, Actions tab, error messages). Command names are translated when an equipment is created; existing equipments keep their names.
+- Interface translated into English (`core/i18n/en_US.json`
 
 ## 2026-12-27 22:00
-- Log: the "state change" line is no longer written at each check. It only appears on a real change (`state change: start` / `stop`); each check only shows `current state = … ; counter = …`, and the duplicate line about the delay before stop is removed.
-- Log: the action command line is now `<equipment> : [ACTION] command executed: <command>`, like the others.
+- Log: the "state change" line is no longer written at each check.
 
 ## 2026-12-27 19:30
-- New action command "RAZ Alarmes (code alarme)": resets the alarm code, the Alarm command and the repetitions, whatever the state of the equipment, without running actions and without touching the configuration.
+- New action command "RAZ Alarmes": resets the alarm code, the Alarm command and the repetitions, whatever the state of the equipment, without running actions and without touching the configuration.
 - **Cumulative** inactivity duration: it is no longer reset to 0 at start; the value is kept (frozen) during the run and restarts from that value at the next stop. Only "RAZ Durée Inactivité" (or the periodic reset) sets it back to 0. Alarm 64 therefore compares the total with the maximum. Alarms 2 and 4 and the per-run running time are unchanged.
 - The "RAZ Durée Fonctionnement" and "RAZ Durée Inactivité" commands now act whatever the state of the equipment (no more "ignored").
 - Clearer action log: `[ACTION] executed: <readable command> (state 0→1: start …) options->…` instead of `type->etat/etat Sens->0/0`; the "action being prepared" line is removed.
-- Documentation: "Errors" and "FAQ" sections removed; added cumulative durations and "RAZ Alarmes".
 
 ## 2026-12-27 15:20
 - `info.json` aligned with the official Jeedom template: plugin version (2026.12.27), GPL-3.0 licence, description per language, documentation and changelog links.
-
-## 2026-12-27 14:10
-- The per-equipment lock is released while actions run (they can be slow) and taken again afterwards, with the times and totals read again: a slow action no longer blocks the cron or the other checks. Maximum wait reduced to 5 s as a last resort.
-
-## 2026-12-27 13:50
-- Fix: the per-equipment lock no longer waits indefinitely (8 s maximum), which could block the cron and cause the "MySQL server has gone away" error.
 
 ## 2026-12-27 13:30
 - Fix: when the equipment stopped, the displayed inactivity duration could be computed from the previous stop (e.g. 14 h instead of 0) for one minute. The cron now reloads the equipment after the check.

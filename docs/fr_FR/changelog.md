@@ -2,7 +2,8 @@
 
 Les dates et heures sont celles de la publication (heure de Paris).
 
-## 2026-12-28 12:30
+## 2026-12-29 10:45
+- Documentation simplifiée 
 - Logs traduits : en **anglais** si la langue du système Jeedom est l'anglais, 
 - Documentation en anglais (`docs/en_US`).
 - Interface traduite en anglais (`core/i18n/en_US.json` . Les noms des commandes sont traduits à la création d'un équipement ; les équipements existants gardent leurs noms.

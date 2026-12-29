@@ -2,7 +2,8 @@
 
 Dates and times are those of publication (Paris time).
 
-## 2026-12-28 12:30
+## 2026-12-29 10:45
+- Documentation simplified 
 - Logs translated: in **English** when the Jeedom system language is English, in French otherwise (dictionary `core/config/logs_en_US.json`).
 - Documentation in English (`docs/en_US`).
 - Interface translated into English (`core/i18n/en_US.json`
