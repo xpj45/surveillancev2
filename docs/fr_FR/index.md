@@ -11,8 +11,6 @@ Il calcule le **temps d'activité**, la **durée d'inactivité** et le **nombre 
 
 Cette version reprend le plugin *Surveillance Equipement* (ethalsurveillance) pour **Jeedom 4.4 et supérieur (PHP 8)**.
 
-> **Important** — à l'installation depuis un zip, l'**ID logique du plugin doit être exactement `surveillancev2`**. Après une mise à jour, faites **Ctrl+F5** pour recharger l'interface.
-
 # Configuration
 
 Chaque équipement a trois onglets : **Equipement**, **Commandes** et **Actions**.
