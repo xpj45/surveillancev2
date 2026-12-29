@@ -9,7 +9,7 @@ Le plugin surveille un équipement de la maison (télévision, chauffe-eau, lave
 
 Il calcule le **temps d'activité**, la **durée d'inactivité** et le **nombre de cycles**, déclenche des **alarmes** (7 types, repérés par un code) et exécute des **actions** (allumer une lampe, envoyer une notification…) selon l'état ou l'alarme.
 
-Cette version reprend le plugin *Surveillance Equipement* (ethalsurveillance) pour **Jeedom 4.4 et supérieur (PHP 8)**.
+Cette version reprend le plugin *Surveillance Equipement* (ethalsurveillance) initialement développé par le projet NextDom. Le projet semble abandonné.
 
 # Configuration
 
