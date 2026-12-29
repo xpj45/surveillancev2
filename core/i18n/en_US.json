@@ -125,7 +125,7 @@
         "RAZ Tout": "Reset All",
         "RAZ Durée Fonctionnement (alarmes 2 et 4)": "Reset running duration (alarms 2 and 4)",
         "RAZ Durée Inactivité (alarme 64)": "Reset inactivity duration (alarm 64)",
-        "RAZ Alarmes (code alarme)": "Reset alarms (alarm code)",
+        "RAZ Alarmes": "Reset alarms",
         "Erreur lors de l'éxecution de ": "Error while executing ",
         ". Détails : ": ". Details: ",
         "Code Alarme": "Alarm Code",

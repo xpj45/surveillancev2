@@ -235,7 +235,7 @@
         },
         {
             "logicalId": "razalarmes",
-            "name": "RAZ Alarmes (code alarme)",
+            "name": "RAZ Alarmes",
             "type": "action",
             "subtype": "other",
             "display": {
