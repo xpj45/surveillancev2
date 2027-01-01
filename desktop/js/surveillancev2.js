@@ -261,7 +261,7 @@ function addCmdToTable(_cmd) {
     /* colonne « État » : valeur actuelle des commandes info, rafraîchie automatiquement */
     tr += '<td>';
     if (init(_cmd.type) == 'info' && is_numeric(_cmd.id)) {
-        tr += '<span class="ethCmdState label label-default" data-cmd_id="' + _cmd.id + '" data-unit="' + init(_cmd.unite) + '" style="font-size:12px;">-</span>';
+        tr += '<span class="ethCmdState" data-cmd_id="' + _cmd.id + '" data-unit="' + init(_cmd.unite) + '" style="font-size:13px;">-</span>';
     }
     tr += '</td>';
     tr += '<td>';
@@ -294,7 +294,17 @@ function ethShowState($span, _value) {
     if (v !== '-' && unit) {
         v += ' ' + unit;
     }
+    var ancien = $span.attr('data-ethval');
     $span.text(v);
+    $span.attr('data-ethval', v);
+    /* valeur modifiée (et pas simple premier affichage) : texte vert quelques secondes puis retour au noir */
+    if (ancien !== undefined && ancien !== v) {
+        clearTimeout($span.data('ethTimer'));
+        $span.css({'transition': 'none', 'color': '#00a651', 'font-weight': 'bold'});
+        $span.data('ethTimer', setTimeout(function () {
+            $span.css({'transition': 'color 1.5s ease, font-weight 1.5s ease', 'color': '', 'font-weight': ''});
+        }, 3000));
+    }
 }
 
 /* Valeur initiale + mise à jour en direct (événement Jeedom) + relecture de secours toutes les 30 s */

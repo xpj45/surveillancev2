@@ -5,6 +5,8 @@ Les dates et heures sont celles de la publication (heure de Paris).
 ## 2027-01-01 12:00
 - **RAZ Tps Actif Total** et **RAZ Tout** remettent aussi à 0 le Temps Actif (marche en cours) et effacent les alarmes 2 et 4, quel que soit l'état.
 - Onglet Commandes : nouvelle colonne **État** (valeur actuelle, rafraîchie automatiquement).
+- Colonne État : la valeur passe en vert quelques secondes quand elle change.
+- Curseur Alarmes on/off limité à 0 ou 1.
 - Nouveau curseur **Alarmes on/off** sur le dashboard : OFF = alarmes non évaluées et remises à 0 ; les actions d'état ne sont pas impactées. Enregistrer les équipements existants une fois pour créer les commandes.
 
 ## 2026-12-29 10:45

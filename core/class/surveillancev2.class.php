@@ -1493,6 +1493,14 @@ class surveillancev2 extends eqLogic
                 $cmdSliderAl->setValue($cmdInfoAl->getId());
                 $cmdSliderAl->save();
             }
+            /* curseur limité à 0 ou 1 (pas de 1) pour les équipements créés avant cette règle */
+            if (is_object($cmdSliderAl) && (string) $cmdSliderAl->getConfiguration('step', '') !== '1') {
+                $cmdSliderAl->setConfiguration('minValue', 0);
+                $cmdSliderAl->setConfiguration('maxValue', 1);
+                $cmdSliderAl->setConfiguration('step', 1);
+                $cmdSliderAl->setDisplay('step', 1);
+                $cmdSliderAl->save();
+            }
         }
 
         /* listener de la mesure de puissance our de la commande d'etat */

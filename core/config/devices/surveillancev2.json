@@ -263,11 +263,13 @@
             "isVisible": 1,
             "configuration": {
                 "minValue": 0,
-                "maxValue": 1
+                "maxValue": 1,
+                "step": 1
             },
             "display": {
                 "generic_type": "DONT",
-                "forceReturnLineBefore": "1"
+                "forceReturnLineBefore": "1",
+                "step": 1
             },
             "order": 21
         }
