@@ -154,7 +154,7 @@ The following **action** commands act **whatever the state of the equipment**:
 
 ## Alarm switch
 
-The **Alarms on/off** slider on the dashboard enables or disables alarm evaluation (default: ON).
+The **Alarms on/off** widget on the dashboard (ON / OFF image, one click toggles) enables or disables alarm evaluation (default: ON).
 
 - **OFF**: no alarm is evaluated or repeated any more, and active alarms are reset to 0 (without running "alarm end" actions).
 - **ON**: alarms are evaluated again at the next check.

@@ -1493,6 +1493,20 @@ class surveillancev2 extends eqLogic
                 $cmdSliderAl->setValue($cmdInfoAl->getId());
                 $cmdSliderAl->save();
             }
+            /* widget du plugin (boutons ON / OFF) à la place du curseur standard, sauf si l'utilisateur en a choisi un autre */
+            if (is_object($cmdSliderAl)) {
+                $chgTpl = false;
+                foreach (array('dashboard', 'mobile') as $vTpl) {
+                    $tplAct = (string) $cmdSliderAl->getTemplate($vTpl, '');
+                    if ($tplAct === '' || $tplAct === 'default' || $tplAct === 'core::default') {
+                        $cmdSliderAl->setTemplate($vTpl, 'surveillancev2::alarmesonoff');
+                        $chgTpl = true;
+                    }
+                }
+                if ($chgTpl) {
+                    $cmdSliderAl->save();
+                }
+            }
             /* curseur limité à 0 ou 1 (pas de 1) pour les équipements créés avant cette règle */
             if (is_object($cmdSliderAl) && (string) $cmdSliderAl->getConfiguration('step', '') !== '1') {
                 $cmdSliderAl->setConfiguration('minValue', 0);

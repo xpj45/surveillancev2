@@ -154,7 +154,7 @@ Les commandes **action** suivantes agissent **quel que soit l'état de l'équipe
 
 ## Interrupteur des alarmes
 
-Le curseur **Alarmes on/off** du dashboard active ou désactive l'évaluation des alarmes (valeur par défaut : ON).
+Le widget **Alarmes on/off** du dashboard (image ON / OFF, un clic bascule) active ou désactive l'évaluation des alarmes (valeur par défaut : ON).
 
 - **OFF** : plus aucune alarme n'est évaluée ni répétée, et les alarmes actives sont remises à 0 (sans action de fin d'alarme).
 - **ON** : les alarmes sont de nouveau évaluées à la prochaine vérification.
