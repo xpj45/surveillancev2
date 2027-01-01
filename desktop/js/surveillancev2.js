@@ -258,6 +258,12 @@ function addCmdToTable(_cmd) {
     tr += '<br/>';
     tr += '<span class="cmdAttr" data-l1key="subType"></span>';
     tr += '</td>';
+    /* colonne « État » : valeur actuelle des commandes info, rafraîchie automatiquement */
+    tr += '<td>';
+    if (init(_cmd.type) == 'info' && is_numeric(_cmd.id)) {
+        tr += '<span class="ethCmdState label label-default" data-cmd_id="' + _cmd.id + '" data-unit="' + init(_cmd.unite) + '" style="font-size:12px;">-</span>';
+    }
+    tr += '</td>';
     tr += '<td>';
     tr += '<span><label class="checkbox-inline"><input type="checkbox" class="cmdAttr checkbox-inline" data-l1key="isVisible" checked/>{{Afficher}}</label></span> ';
     if (_cmd.subType == 'numeric') {
@@ -278,6 +284,62 @@ function addCmdToTable(_cmd) {
         $tr.find('.cmdAttr[data-l1key=type]').val(init(_cmd.type));
     }
     jeedom.cmd.changeType($tr, init(_cmd.subType));
+    ethInitState($tr, _cmd);
+}
+
+/* Affiche une valeur dans la colonne « État » (avec l'unité éventuelle) */
+function ethShowState($span, _value) {
+    var v = (_value === null || _value === undefined || _value === '') ? '-' : String(_value);
+    var unit = $span.attr('data-unit');
+    if (v !== '-' && unit) {
+        v += ' ' + unit;
+    }
+    $span.text(v);
+}
+
+/* Valeur initiale + mise à jour en direct (événement Jeedom) + relecture de secours toutes les 30 s */
+function ethInitState($tr, _cmd) {
+    var $span = $tr.find('.ethCmdState');
+    if ($span.length == 0) {
+        return;
+    }
+    var id = _cmd.id;
+    var lire = function () {
+        if (!document.body.contains($span[0])) {
+            return;
+        }
+        jeedom.cmd.execute({
+            id: id,
+            cache: 1,
+            notify: false,
+            success: function (result) {
+                ethShowState($span, result);
+            }
+        });
+    };
+    lire();
+    if (typeof jeedom.cmd.update === 'object') {
+        jeedom.cmd.update[id] = function (_options) {
+            if (document.body.contains($span[0])) {
+                ethShowState($span, isset(_options.display_value) ? _options.display_value : _options.value);
+            }
+        };
+    }
+    if (window.ethStateTimer === undefined) {
+        window.ethStateTimer = setInterval(function () {
+            $('#table_cmd .ethCmdState').each(function () {
+                var $s = $(this);
+                jeedom.cmd.execute({
+                    id: $s.attr('data-cmd_id'),
+                    cache: 1,
+                    notify: false,
+                    success: function (result) {
+                        ethShowState($s, result);
+                    }
+                });
+            });
+        }, 30000);
+    }
 }
 
 /* Bouton "Logs" de la page du plugin : ouvre le log surveillancev2 */

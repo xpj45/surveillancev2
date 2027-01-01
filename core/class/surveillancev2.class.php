@@ -165,6 +165,11 @@ class surveillancev2 extends eqLogic
             return;
         }
         cache::set($keyCheck, $currentTime);
+        /* interrupteur des alarmes sur OFF : aucune alarme évaluée ni répétée */
+        if (!self::ethAlarmesActives($surveillancev2)) {
+            surveillancev2::ethLog(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [ALARMES] alarmes désactivées (interrupteur sur OFF) : aucune alarme évaluée');
+            return;
+        }
         /* fenêtre de tolérance des heures prévues : au moins une période de vérification */
         $fenetre = ($frequence * 60) + 10;
 
@@ -422,6 +427,54 @@ class surveillancev2 extends eqLogic
             cache::set('surveillancev2::lastrepeat::' . $eq->getId() . '::' . $c, 0);
         }
         surveillancev2::ethLog(self::ethLogName($eq), 'debug', $eq->getName() . ' : [RAZ] code d\'alarme remis à 0 (ancien code = ' . $ancien . ', aucune action lancée)');
+    }
+
+    /*
+     * Interrupteur des alarmes (commande info « Alarmes activées », pilotée par le slider « Alarmes on/off ») :
+     * sur OFF, aucune alarme n'est évaluée ni répétée. Les actions de type « Etat » ne sont pas concernées.
+     * Une commande absente ou sans valeur (équipement créé avant cette option) = alarmes activées.
+     */
+    public static function ethAlarmesActives($_eq)
+    {
+        $cmd = $_eq->getCmd(null, 'alarmes_actives');
+        if (!is_object($cmd)) {
+            return true;
+        }
+        $v = $cmd->execCmd();
+        return !($v === 0 || $v === '0' || $v === false);
+    }
+
+    public static function ethSetAlarmesActives($_eq, $_val)
+    {
+        $_val = ((int) $_val > 0) ? 1 : 0;
+        $_eq->checkAndUpdateCmd('alarmes_actives', $_val);
+        if ($_val == 0) {
+            surveillancev2::ethLog(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ALARMES] alarmes désactivées (interrupteur sur OFF) : plus aucune alarme évaluée, alarmes actives remises à 0');
+            self::ethRazAlarmes($_eq);
+        } else {
+            surveillancev2::ethLog(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : [ALARMES] alarmes activées (interrupteur sur ON) : évaluation à partir de la prochaine vérification');
+        }
+    }
+
+    /*
+     * RAZ du temps d'activité total : remet aussi à 0 le temps actif (marche en cours), efface les codes d'alarme
+     * 2 et 4, quel que soit l'état de l'équipement. En marche, la marche en cours repart de maintenant.
+     */
+    public static function ethRazTempsActifTotal($eq)
+    {
+        $etat = $eq->ethGetValue('etat');
+        if ($etat == 1) {
+            $eq->setConfiguration('startedtime', time());
+        }
+        $eq->setConfiguration('previoustpsfct', 0);
+        self::ethSaveInterne($eq);
+        $eq->checkAndUpdateCmd('tempsfct', 0);
+        $eq->checkAndUpdateCmd('tempsfct_hms', $eq->ethFormatTpsFct(0, 'durée de fonctionnement en cours (remise à 0)'));
+        $eq->checkAndUpdateCmd('tempsfcttotal', 0);
+        $eq->checkAndUpdateCmd('tempsfcttotal_hms', $eq->ethFormatTpsFct(0, 'temps d\'activité total (remis à 0)'));
+        self::ethClearCode($eq, 2);
+        self::ethClearCode($eq, 4);
+        surveillancev2::ethLog(self::ethLogName($eq), 'debug', $eq->getName() . ' : [RAZ] temps d\'activité total et durée de fonctionnement remis à 0 (équipement ' . ($etat == 1 ? 'en marche : la marche en cours repart de 0' : 'à l\'arrêt') . ', alarmes 2 et 4 effacées)');
     }
 
     /* Efface un seul code d'alarme (ex. 64 après remise à zéro de l'inactivité) */
@@ -1061,6 +1114,10 @@ class surveillancev2 extends eqLogic
      */
     private static function ethLogTest($_eq, $_ctx, $_label, $_conds)
     {
+        if (strpos($_label, 'alarme') === 0 && !self::ethAlarmesActives($_eq)) {
+            surveillancev2::ethLog(self::ethLogName($_eq), 'debug', $_eq->getName() . ' : ' . $_ctx . ' ' . $_label . ' : alarmes désactivées, test ignoré');
+            return false;
+        }
         $parts  = [];
         $result = true;
         foreach ($_conds as $desc => $ok) {
@@ -1424,6 +1481,20 @@ class surveillancev2 extends eqLogic
 
         }
 
+        /* interrupteur des alarmes : le slider est lié à l'info « Alarmes activées » (valeur initiale = ON) */
+        $cmdInfoAl   = $this->getCmd(null, 'alarmes_actives');
+        $cmdSliderAl = $this->getCmd(null, 'alarmes_onoff');
+        if (is_object($cmdInfoAl)) {
+            $vAl = $cmdInfoAl->execCmd();
+            if ($vAl === null || $vAl === '') {
+                $this->checkAndUpdateCmd('alarmes_actives', 1);
+            }
+            if (is_object($cmdSliderAl) && (string) $cmdSliderAl->getValue() !== (string) $cmdInfoAl->getId()) {
+                $cmdSliderAl->setValue($cmdInfoAl->getId());
+                $cmdSliderAl->save();
+            }
+        }
+
         /* listener de la mesure de puissance our de la commande d'etat */
         $cmdSurveillee = trim((string) $this->getConfiguration('cmdequipement', ''));
         if ($this->getIsEnable() == 1 && $cmdSurveillee === '') {
@@ -1596,11 +1667,7 @@ class surveillancev2Cmd extends cmd
             surveillancev2::ethLog(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ du compteur');
         }
         if ($this->getLogicalId() == 'raztempsfcttotal') {
-            $surveillancev2->checkAndUpdateCmd('tempsfcttotal', 0);
-            $surveillancev2->checkAndUpdateCmd('tempsfcttotal_hms', '-');
-            $surveillancev2->setConfiguration('previoustpsfct', 0);
-            surveillancev2::ethSaveInterne($surveillancev2);
-            surveillancev2::ethLog(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ du temps d\'activité total');
+            surveillancev2::ethRazTempsActifTotal($surveillancev2);
         }
         if ($this->getLogicalId() == 'raztempsfct') {
             surveillancev2::ethRazDuree($surveillancev2, 'fonctionnement');
@@ -1612,12 +1679,13 @@ class surveillancev2Cmd extends cmd
             surveillancev2::ethRazAlarmes($surveillancev2);
         }
         if ($this->getLogicalId() == 'razall') {
-            $surveillancev2->checkAndUpdateCmd('tempsfcttotal', 0);
-            $surveillancev2->checkAndUpdateCmd('tempsfcttotal_hms', '-');
-            $surveillancev2->setConfiguration('previoustpsfct', 0);
+            surveillancev2::ethRazTempsActifTotal($surveillancev2);
             $surveillancev2->checkAndUpdateCmd('count', 0);
-            surveillancev2::ethSaveInterne($surveillancev2);
-            surveillancev2::ethLog(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ de tout (compteur et temps)');
+            surveillancev2::ethLog(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ de tout (compteur, temps actif total et durée de fonctionnement)');
+        }
+        if ($this->getLogicalId() == 'alarmes_onoff') {
+            $val = (isset($_options['slider']) && is_numeric($_options['slider']) && $_options['slider'] > 0) ? 1 : 0;
+            surveillancev2::ethSetAlarmesActives($surveillancev2, $val);
         }
     }
 

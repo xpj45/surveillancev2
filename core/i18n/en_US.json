@@ -88,7 +88,8 @@
         "Remettre à zéro": "Reset",
         "Temps d'activité": "Activity time",
         "Durée d'inactivité": "Inactivity duration",
-        "Ajouter une action": "Add an action"
+        "Ajouter une action": "Add an action",
+        "État": "State"
     },
     "plugins/surveillancev2/desktop/js/surveillancev2.js": {
         "Tester": "Test",
@@ -130,7 +131,9 @@
         ". Détails : ": ". Details: ",
         "Code Alarme": "Alarm Code",
         "Temps Inactif(H:M:S)": "Inactive Time (H:M:S)",
-        "Temps Inactif": "Inactive Time"
+        "Temps Inactif": "Inactive Time",
+        "Alarmes activées": "Alarms enabled",
+        "Alarmes on/off": "Alarms on/off"
     },
     "plugins/surveillancev2/core/ajax/surveillancev2.ajax.php": {
         "401 - Accès non autorisé": "401 - Unauthorized access",

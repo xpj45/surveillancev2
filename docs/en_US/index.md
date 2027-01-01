@@ -60,7 +60,7 @@ In the **Default** tab, the **Repeat alarms** column has one box per alarm: chec
 
 ## Commands tab
 
-The plugin creates the following commands:
+The plugin creates the following commands. The **State** column shows the current value of each info command, refreshed automatically.
 
 ![commands](../images/commandes.png)
 
@@ -71,6 +71,7 @@ The plugin creates the following commands:
 | Active at / Inactive at | Time of the last start / last stop. |
 | State | 1 running, 0 stopped. |
 | Counter, Counter +, Counter - | Number of starts and manual correction. |
+| Alarms on/off | Dashboard slider (0 = OFF, 1 = ON): see "Alarm switch". |
 | Reset … | Resets (see "Resets"). |
 
 **Info** commands can be used in scenarios, widgets and history; **action** commands can be run by hand or from a scenario.
@@ -147,7 +148,18 @@ The following **action** commands act **whatever the state of the equipment**:
 | **Reset running duration (alarms 2 and 4)** | Resets the current running time to 0 and clears codes **2** and **4**. The total active time is not modified. |
 | **Reset inactivity duration (alarm 64)** | Resets the cumulative inactivity to 0 and clears code **64**. When stopped, counting restarts from now. |
 | **Reset alarms** | Resets the alarm code, the Alarm command and the repetitions, without running "alarm end" actions and without touching the configuration. An alarm whose condition is still true is raised again at the next check. |
-| **Reset Total Active Time**, **Reset Counter**, **Reset All** | Manual resets of the total active time and of the counter. |
+| **Reset Total Active Time** | Resets the total active time **and** the current running time (Active Time) to 0, and clears codes **2** and **4**. If the equipment is running, the current run restarts from 0. |
+| **Reset Counter** | Resets the counter to 0. |
+| **Reset All** | Does the same as Reset Total Active Time and also resets the counter to 0. |
+
+## Alarm switch
+
+The **Alarms on/off** slider on the dashboard enables or disables alarm evaluation (default: ON).
+
+- **OFF**: no alarm is evaluated or repeated any more, and active alarms are reset to 0 (without running "alarm end" actions).
+- **ON**: alarms are evaluated again at the next check.
+- **State** actions (start / stop), durations, the counter and the reset commands are **not** affected.
+- On an existing equipment, save it once to create the new commands.
 
 **Periodic reset**: if "Reset every" is greater than 0 and a box is checked, the plugin resets the **total active time** and/or the **cumulative inactivity** (clearing code 64) every N days (24 h periods, not at midnight). The countdown starts at the first check after the save.
 
