@@ -1,0 +1,34 @@
+<div class="cmd cmd-widget #history#" data-type="action" data-subtype="slider" data-template="alarmesonoff" data-cmd_id="#id#" data-cmd_uid="#uid#" data-version="#version#" data-eqLogic_id="#eqLogic_id#">
+  <div class="title #hide_name#">
+    <div class="cmdName">#name_display#</div>
+  </div>
+  <div class="content-sm" style="text-align:center;">
+    <img class="ethAlarmSwitch" src="plugins/surveillancev2/core/template/img/bouton_on.png" style="width:55px;height:auto;cursor:pointer;" title="{{Alarmes on/off}}" />
+  </div>
+  <script>
+    (function () {
+      var etat = '#state#';
+      var cmd = document.querySelector('.cmd[data-cmd_uid="#uid#"]');
+      var img = cmd ? cmd.querySelector('.ethAlarmSwitch') : null;
+      function afficher(v) {
+        if (!img) { return; }
+        var on = (v !== '' && v !== null && v !== undefined && parseFloat(v) > 0);
+        img.setAttribute('src', 'plugins/surveillancev2/core/template/img/' + (on ? 'bouton_on.png' : 'bouton_off.png'));
+        img.setAttribute('data-etat', on ? '1' : '0');
+      }
+      /* valeur initiale : « Alarmes activées » absente ⇒ ON */
+      afficher(etat === '' ? '1' : etat);
+      if (img) {
+        img.addEventListener('click', function () {
+          var nouveau = (img.getAttribute('data-etat') === '1') ? 0 : 1;
+          afficher(nouveau);
+          jeedom.cmd.execute({id: '#id#', value: {slider: nouveau}});
+        });
+      }
+      jeedom.cmd.addUpdateFunction('#id#', function (_options) {
+        afficher(_options.display_value);
+      });
+      jeedom.cmd.refreshValue([{cmd_id: '#id#', value: '#state#', display_value: '#state#', valueDate: '#valueDate#', collectDate: '#collectDate#', alertLevel: '#alertLevel#', unit: '#unite#'}]);
+    })();
+  </script>
+</div>

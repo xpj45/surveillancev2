@@ -2,6 +2,13 @@
 
 Dates and times are those of publication (Paris time).
 
+## 2027-01-01 12:00
+- **Reset Total Active Time** and **Reset All** also reset Active Time (current run) to 0 and clear alarms 2 and 4, whatever the state.
+- Commands tab: new **State** column (current value, refreshed automatically).
+- State column: the value turns green for a few seconds when it changes.
+- Alarms on/off slider limited to 0 or 1 and replaced by a plugin widget with ON / OFF buttons (one click toggles).
+- New **Alarms on/off** slider on the dashboard: OFF = alarms not evaluated and reset to 0; state actions are not affected. Save existing equipments once to create the commands.
+
 ## 2026-12-29 10:45
 - Documentation simplified 
 - Logs translated: in **English** when the Jeedom system language is English, in French otherwise (dictionary `core/config/logs_en_US.json`).

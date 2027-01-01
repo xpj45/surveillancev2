@@ -242,6 +242,36 @@
                 "generic_type": "DONT"
             },
             "order": 19
+        },
+        {
+            "logicalId": "alarmes_actives",
+            "name": "Alarmes activées",
+            "type": "info",
+            "subtype": "binary",
+            "isVisible": 0,
+            "IsHistorized": 0,
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 20
+        },
+        {
+            "logicalId": "alarmes_onoff",
+            "name": "Alarmes on/off",
+            "type": "action",
+            "subtype": "slider",
+            "isVisible": 1,
+            "configuration": {
+                "minValue": 0,
+                "maxValue": 1,
+                "step": 1
+            },
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1",
+                "step": 1
+            },
+            "order": 21
         }
     ]
 }

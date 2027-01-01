@@ -60,7 +60,7 @@ Dans l'onglet **Défaut**, la colonne **Répéter les alarmes** donne une case p
 
 ## Onglet Commandes
 
-Le plugin crée les commandes suivantes :
+Le plugin crée les commandes suivantes. La colonne **État** affiche la valeur actuelle de chaque commande info, rafraîchie automatiquement.
 
 ![commandes](../images/commandes.png)
 
@@ -71,6 +71,7 @@ Le plugin crée les commandes suivantes :
 | Actif à / Inactif à | Heure du dernier démarrage / du dernier arrêt. |
 | Etat | 1 en marche, 0 à l'arrêt. |
 | Compteur, Compteur +, Compteur - | Nombre de démarrages et correction manuelle. |
+| Alarmes on/off | Curseur du dashboard (0 = OFF, 1 = ON) : voir « Interrupteur des alarmes ». |
 | RAZ … | Remises à zéro (voir « Remises à zéro »). |
 
 Les commandes **info** s'utilisent dans les scénarios, widgets et historiques ; les commandes **action** se lancent à la main ou depuis un scénario.
@@ -147,7 +148,18 @@ Les commandes **action** suivantes agissent **quel que soit l'état de l'équipe
 | **RAZ Durée Fonctionnement (alarmes 2 et 4)** | Remet à 0 la durée de fonctionnement en cours et efface les codes **2** et **4**. Le temps actif total n'est pas modifié. |
 | **RAZ Durée Inactivité (alarme 64)** | Remet à 0 l'inactivité cumulée et efface le code **64**. À l'arrêt, le comptage repart de maintenant. |
 | **RAZ Alarmes** | Remet à 0 le code d'alarme, la commande Alarme et les répétitions, sans lancer d'action de fin d'alarme et sans toucher à la configuration. Une alarme dont la condition est toujours vraie se redéclenche à la vérification suivante. |
-| **RAZ Tps Actif Total**, **RAZ Compteur**, **RAZ Tout** | Remises à zéro manuelles du temps actif total et du compteur. |
+| **RAZ Tps Actif Total** | Remet à 0 le temps actif total **et** la durée de fonctionnement en cours (Temps Actif), et efface les codes **2** et **4**. Si l'équipement est en marche, la marche en cours repart de 0. |
+| **RAZ Compteur** | Remet le compteur à 0. |
+| **RAZ Tout** | Fait la même chose que RAZ Tps Actif Total et remet aussi le compteur à 0. |
+
+## Interrupteur des alarmes
+
+Le widget **Alarmes on/off** du dashboard (image ON / OFF, un clic bascule) active ou désactive l'évaluation des alarmes (valeur par défaut : ON).
+
+- **OFF** : plus aucune alarme n'est évaluée ni répétée, et les alarmes actives sont remises à 0 (sans action de fin d'alarme).
+- **ON** : les alarmes sont de nouveau évaluées à la prochaine vérification.
+- Les actions de type **état** (démarrage / arrêt), les durées, le compteur et les commandes RAZ ne sont **pas** concernés.
+- Sur un équipement existant, enregistrez-le une fois pour créer les nouvelles commandes.
 
 **Remise à zéro périodique** : si « Remise à zéro tous les » est supérieur à 0 et qu'une case est cochée, le plugin remet à 0 le **temps actif total** et/ou l'**inactivité cumulée** (avec effacement du code 64) tous les N jours (périodes de 24 h, pas à minuit). Le décompte démarre à la première vérification suivant l'enregistrement.
 

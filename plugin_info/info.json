@@ -1,7 +1,7 @@
 {
 	"id": "surveillancev2",
 	"name": "Surveillance Equipement V2",
-	"pluginVersion": "2026.12.28",
+	"pluginVersion": "2027.01.01",
 	"description": {
 		"fr_FR": "Surveillance de l'activité d'un équipement par une commande d'état ou une commande analogique (puissance, température, ...). Il remonte : une alarme en fonction d'un temps min ou max, d'une heure prévue ou d'une inactivité trop longue, un code d'alarme, le temps d'activité, l'heure où l'équipement est passé actif ou inactif, un compteur et un état.",
 		"en_US": "Monitors the activity of an equipment through a state command or an analog command (power, temperature, ...). It reports: an alarm based on a min or max time, a planned time or an inactivity that is too long, an alarm code, the activity time, the time the equipment became active or inactive, a counter and a state."

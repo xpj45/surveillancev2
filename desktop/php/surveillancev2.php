@@ -377,7 +377,7 @@ $ethChampsAlarme = array(
           <table id="table_cmd" class="table table-bordered table-condensed">
             <thead>
               <tr>
-                <th>{{Nom}}</th><th>{{Type}}</th><th>{{Options}}</th><th></th>
+                <th>{{Nom}}</th><th>{{Type}}</th><th>{{État}}</th><th>{{Options}}</th><th></th>
               </tr>
             </thead>
             <tbody>
