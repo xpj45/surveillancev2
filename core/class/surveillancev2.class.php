@@ -84,15 +84,16 @@ class surveillancev2 extends eqLogic
      * les tests d'alarme ne sont exécutés que toutes les "frequenceverif" minutes (défaut 5).
      */
     /*
-     * Remise à zéro périodique : tous les N jours, remet à zéro le temps d'activité total
-     * et/ou la durée d'inactivité selon les cases cochées dans la configuration.
+     * Remise à zéro périodique : tous les N jours, remet à zéro le temps d'activité total,
+     * la durée d'inactivité et/ou le compteur selon les cases cochées dans la configuration.
      */
     private static function ethRazPeriodique($surveillancev2, $currentTime)
     {
         $jours = (int) self::ethNum($surveillancev2->getConfiguration('razjours', 0));
         $razAct = (int) self::ethNum($surveillancev2->getConfiguration('razactivite', 0));
         $razInact = (int) self::ethNum($surveillancev2->getConfiguration('razinactivite', 0));
-        if ($jours <= 0 || ($razAct != 1 && $razInact != 1)) {
+        $razCompteur = (int) self::ethNum($surveillancev2->getConfiguration('razcompteur', 0));
+        if ($jours <= 0 || ($razAct != 1 && $razInact != 1 && $razCompteur != 1)) {
             return;
         }
         $last = (int) self::ethNum($surveillancev2->getConfiguration('lastrazperiodique', 0));
@@ -118,6 +119,10 @@ class surveillancev2 extends eqLogic
         if ($razInact == 1) {
             self::ethRazInactivite($surveillancev2, $currentTime);
             surveillancev2::ethLog(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [RAZ] périodique de la durée d\'inactivité');
+        }
+        if ($razCompteur == 1) {
+            self::ethRazCompteur($surveillancev2);
+            surveillancev2::ethLog(self::ethLogName($surveillancev2), 'debug', $surveillancev2->getName() . ' : [RAZ] périodique du compteur');
         }
         $surveillancev2->setConfiguration('lastrazperiodique', $currentTime);
         self::ethSaveInterne($surveillancev2);
@@ -475,6 +480,13 @@ class surveillancev2 extends eqLogic
         self::ethClearCode($eq, 2);
         self::ethClearCode($eq, 4);
         surveillancev2::ethLog(self::ethLogName($eq), 'debug', $eq->getName() . ' : [RAZ] temps d\'activité total et durée de fonctionnement remis à 0 (équipement ' . ($etat == 1 ? 'en marche : la marche en cours repart de 0' : 'à l\'arrêt') . ', alarmes 2 et 4 effacées)');
+    }
+
+    /* Remet le compteur à 0 et efface l'alarme 32 (compteur haut) */
+    public static function ethRazCompteur($eq)
+    {
+        $eq->checkAndUpdateCmd('count', 0);
+        self::ethClearCode($eq, 32);
     }
 
     /* Efface un seul code d'alarme (ex. 64 après remise à zéro de l'inactivité) */
@@ -1685,7 +1697,7 @@ class surveillancev2Cmd extends cmd
             surveillancev2::ethLog(surveillancev2::ethLogName($surveillancev2), 'debug', 'compteur -1');
         }
         if ($this->getLogicalId() == 'razcount') {
-            $surveillancev2->checkAndUpdateCmd('count', 0);
+            surveillancev2::ethRazCompteur($surveillancev2);
             surveillancev2::ethLog(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ du compteur');
         }
         if ($this->getLogicalId() == 'raztempsfcttotal') {
@@ -1702,7 +1714,7 @@ class surveillancev2Cmd extends cmd
         }
         if ($this->getLogicalId() == 'razall') {
             surveillancev2::ethRazTempsActifTotal($surveillancev2);
-            $surveillancev2->checkAndUpdateCmd('count', 0);
+            surveillancev2::ethRazCompteur($surveillancev2);
             surveillancev2::ethLog(surveillancev2::ethLogName($surveillancev2), 'debug', 'RAZ de tout (compteur, temps actif total et durée de fonctionnement)');
         }
         if ($this->getLogicalId() == 'alarmes_onoff') {

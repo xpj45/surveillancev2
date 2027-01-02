@@ -357,6 +357,7 @@ $ethChampsAlarme = array(
                   <div class="ethGroupeCases">
                     <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="razactivite" />{{Temps d'activité}}</label>
                     <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="razinactivite" />{{Durée d'inactivité}}</label>
+                    <label class="checkbox-inline"><input type="checkbox" class="eqLogicAttr" data-l1key="configuration" data-l2key="razcompteur" />{{Compteur}}</label>
                   </div>
                 </div>
               </div>

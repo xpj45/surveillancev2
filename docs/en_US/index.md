@@ -56,7 +56,7 @@ In the **Default** tab, the **Repeat alarms** column has one box per alarm: chec
 | Alarm check frequency (min) | Alarms 1, 4, 8, 16 and 64 are evaluated at this frequency (default: 5 min). |
 | Alarm repetition (min) | Repetition period, the same for all alarms (default: 15 min). |
 | Reset every (days, 0 = never) | Period of the automatic reset. |
-| Reset | **Activity time** and **Inactivity duration** boxes: what is reset. |
+| Reset | **Activity time**, **Inactivity duration** and **Counter** boxes: what is reset. |
 
 ## Commands tab
 
@@ -149,7 +149,7 @@ The following **action** commands act **whatever the state of the equipment**:
 | **Reset inactivity duration (alarm 64)** | Resets the cumulative inactivity to 0 and clears code **64**. When stopped, counting restarts from now. |
 | **Reset alarms** | Resets the alarm code, the Alarm command and the repetitions, without running "alarm end" actions and without touching the configuration. An alarm whose condition is still true is raised again at the next check. |
 | **Reset Total Active Time** | Resets the total active time **and** the current running time (Active Time) to 0, and clears codes **2** and **4**. If the equipment is running, the current run restarts from 0. |
-| **Reset Counter** | Resets the counter to 0. |
+| **Reset Counter** | Resets the counter to 0 and clears code **32** (high counter). |
 | **Reset All** | Does the same as Reset Total Active Time and also resets the counter to 0. |
 
 ## Alarm switch
@@ -161,7 +161,7 @@ The **Alarms on/off** widget on the dashboard (ON / OFF image, one click toggles
 - **State** actions (start / stop), durations, the counter and the reset commands are **not** affected.
 - On an existing equipment, save it once to create the new commands.
 
-**Periodic reset**: if "Reset every" is greater than 0 and a box is checked, the plugin resets the **total active time** and/or the **cumulative inactivity** (clearing code 64) every N days (24 h periods, not at midnight). The countdown starts at the first check after the save.
+**Periodic reset**: if "Reset every" is greater than 0 and a box is checked, the plugin resets the **total active time**, the **cumulative inactivity** (clearing code 64) and/or the **counter** every N days (24 h periods, not at midnight). The countdown starts at the first check after the save.
 
 # Examples
 

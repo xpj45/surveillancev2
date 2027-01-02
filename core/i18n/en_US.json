@@ -89,7 +89,8 @@
         "Temps d'activité": "Activity time",
         "Durée d'inactivité": "Inactivity duration",
         "Ajouter une action": "Add an action",
-        "État": "State"
+        "État": "State",
+        "Compteur": "Counter"
     },
     "plugins/surveillancev2/desktop/js/surveillancev2.js": {
         "Tester": "Test",

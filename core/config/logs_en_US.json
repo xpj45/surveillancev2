@@ -219,5 +219,6 @@
     " : [RAZ] temps d'activité total et durée de fonctionnement remis à 0 (équipement ": " : [RESET] total activity time and running time reset to 0 (equipment ",
     "à l'arrêt": "stopped",
     " : alarmes désactivées, test ignoré": " : alarms disabled, test ignored",
-    "RAZ de tout (compteur, temps actif total et durée de fonctionnement)": "full reset (counter, total active time and running time)"
+    "RAZ de tout (compteur, temps actif total et durée de fonctionnement)": "full reset (counter, total active time and running time)",
+    " : [RAZ] périodique du compteur": " : [RESET] periodic reset of the counter"
 }
