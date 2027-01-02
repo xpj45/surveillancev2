@@ -5,6 +5,7 @@ Les dates et heures sont celles de la publication (heure de Paris).
 ## 2027-01-01 12:00
 - **RAZ Tps Actif Total** et **RAZ Tout** remettent aussi à 0 le Temps Actif (marche en cours) et effacent les alarmes 2 et 4, quel que soit l'état.
 - Onglet Commandes : nouvelle colonne **État** (valeur actuelle, rafraîchie automatiquement).
+- Onglet Commandes : case **Historiser** aussi pour la commande Etat (décochée par défaut).
 - RAZ périodique : nouvelle case **Compteur**. Toute remise à 0 du compteur (manuelle, RAZ Tout, périodique) efface aussi l'alarme 32.
 - Colonne État : la valeur passe en vert quelques secondes quand elle change.
 - Curseur Alarmes on/off limité à 0 ou 1 et remplacé par un widget du plugin à deux boutons ON / OFF (un clic bascule).

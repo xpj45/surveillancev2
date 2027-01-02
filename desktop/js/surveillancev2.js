@@ -266,8 +266,9 @@ function addCmdToTable(_cmd) {
     tr += '</td>';
     tr += '<td>';
     tr += '<span><label class="checkbox-inline"><input type="checkbox" class="cmdAttr checkbox-inline" data-l1key="isVisible" checked/>{{Afficher}}</label></span> ';
-    if (_cmd.subType == 'numeric') {
-        tr += '<span><label class="checkbox-inline"><input type="checkbox" class="cmdAttr checkbox-inline" data-l1key="isHistorized" checked/>{{Historiser}}</label></span> ';
+    /* historique proposé pour les commandes info numériques et binaires (ex. Etat) */
+    if (init(_cmd.type) == 'info' && (_cmd.subType == 'numeric' || _cmd.subType == 'binary')) {
+        tr += '<span><label class="checkbox-inline"><input type="checkbox" class="cmdAttr checkbox-inline" data-l1key="isHistorized"/>{{Historiser}}</label></span> ';
     }
     tr += '</td>';
     tr += '<td>';

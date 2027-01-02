@@ -5,6 +5,7 @@ Dates and times are those of publication (Paris time).
 ## 2027-01-01 12:00
 - **Reset Total Active Time** and **Reset All** also reset Active Time (current run) to 0 and clear alarms 2 and 4, whatever the state.
 - Commands tab: new **State** column (current value, refreshed automatically).
+- Commands tab: **Historize** box also for the State command (unchecked by default).
 - Periodic reset: new **Counter** box. Any counter reset (manual, Reset All, periodic) also clears alarm 32.
 - State column: the value turns green for a few seconds when it changes.
 - Alarms on/off slider limited to 0 or 1 and replaced by a plugin widget with ON / OFF buttons (one click toggles).
