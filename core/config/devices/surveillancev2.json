@@ -131,10 +131,12 @@
             "name": "Etat",
             "type": "info",
             "subtype": "binary",
-            "IsHistorized": 1,
+            "IsHistorized": 0,
             "display": {
                 "generic_type": "DONT",
                 "forceReturnLineBefore": "1"
+                "showStatsOndashboard": 0
+                "showStatsOnmobile": 0
             },
             "configuration": {
                 "historizeMode": "none"
