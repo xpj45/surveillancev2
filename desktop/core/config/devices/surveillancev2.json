@@ -1,0 +1,279 @@
+{
+    "name": "surveillancev2",
+    "commands": [
+        {
+            "logicalId": "alarme",
+            "name": "Alarme",
+            "type": "info",
+            "subtype": "binary",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "template": {
+                "dashboard": "line",
+                "mobile": "line"
+            },
+            "order": 0
+        },
+        {
+            "logicalId": "code_alarme",
+            "name": "Code Alarme",
+            "type": "info",
+            "subtype": "numeric",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "template": {
+                "dashboard": "line",
+                "mobile": "line"
+            },
+            "order": 1
+        },
+        {
+            "logicalId": "tempsfct_hms",
+            "name": "Temps Actif(H:M:S)",
+            "type": "info",
+            "subtype": "string",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 2
+        },
+        {
+            "logicalId": "tempsfct",
+            "name": "Temps Actif",
+            "type": "info",
+            "subtype": "numeric",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "template": {
+                "dashboard": "line",
+                "mobile": "line"
+            },
+            "order": 3
+        },
+        {
+            "logicalId": "tempsfcttotal_hms",
+            "name": "Temps Actif Total(H:M:S)",
+            "type": "info",
+            "subtype": "string",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 4
+        },
+        {
+            "logicalId": "tempsfcttotal",
+            "name": "Temps Actif Total",
+            "type": "info",
+            "subtype": "numeric",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "template": {
+                "dashboard": "line",
+                "mobile": "line"
+            },
+            "order": 5
+        },
+        {
+            "logicalId": "tempsinactif_hms",
+            "name": "Temps Inactif(H:M:S)",
+            "type": "info",
+            "subtype": "string",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 6
+        },
+        {
+            "logicalId": "tempsinactif",
+            "name": "Temps Inactif",
+            "type": "info",
+            "subtype": "numeric",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "template": {
+                "dashboard": "line",
+                "mobile": "line"
+            },
+            "order": 7
+        },
+        {
+            "logicalId": "startedtime",
+            "name": "Actif à",
+            "type": "info",
+            "subtype": "string",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 8
+        },
+        {
+            "logicalId": "stoppedtime",
+            "name": "Inactif à",
+            "type": "info",
+            "subtype": "string",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 9
+        },
+        {
+            "logicalId": "etat",
+            "name": "Etat",
+            "type": "info",
+            "subtype": "binary",
+            "IsHistorized": 0,
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1",
+                "showStatsOndashboard": 0,
+                "showStatsOnmobile": 0
+            },
+            "configuration": {
+                "historizeMode": "none"
+            },
+            "template": {
+                "dashboard": "line",
+                "mobile": "line"
+            },
+            "order": 10
+        },
+        {
+            "logicalId": "count",
+            "name": "Compteur",
+            "type": "info",
+            "subtype": "numeric",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "template": {
+                "dashboard": "line",
+                "mobile": "line"
+            },
+            "order": 11
+        },
+        {
+            "logicalId": "setcountplus",
+            "name": "Compteur +",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 12
+        },
+        {
+            "logicalId": "setcountmoins",
+            "name": "Compteur -",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 13
+        },
+        {
+            "logicalId": "razcount",
+            "name": "RAZ Compteur",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 14
+        },
+        {
+            "logicalId": "raztempsfcttotal",
+            "name": "RAZ Tps Actif Total",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 15
+        },
+        {
+            "logicalId": "razall",
+            "name": "RAZ Tout",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 16
+        },
+        {
+            "logicalId": "raztempsfct",
+            "name": "RAZ Durée Fonctionnement (alarmes 2 et 4)",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 17
+        },
+        {
+            "logicalId": "raztempsinactif",
+            "name": "RAZ Durée Inactivité (alarme 64)",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1"
+            },
+            "order": 18
+        },
+        {
+            "logicalId": "razalarmes",
+            "name": "RAZ Alarmes",
+            "type": "action",
+            "subtype": "other",
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 19
+        },
+        {
+            "logicalId": "alarmes_actives",
+            "name": "Alarmes activées",
+            "type": "info",
+            "subtype": "binary",
+            "isVisible": 0,
+            "IsHistorized": 0,
+            "display": {
+                "generic_type": "DONT"
+            },
+            "order": 20
+        },
+        {
+            "logicalId": "alarmes_onoff",
+            "name": "Alarmes on/off",
+            "type": "action",
+            "subtype": "slider",
+            "isVisible": 1,
+            "configuration": {
+                "minValue": 0,
+                "maxValue": 1,
+                "step": 1
+            },
+            "display": {
+                "generic_type": "DONT",
+                "forceReturnLineBefore": "1",
+                "step": 1
+            },
+            "order": 21
+        }
+    ]
+}
